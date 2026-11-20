@@ -7,7 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { execFile } = require('child_process');
+const { exec } = require('child_process');
 const { Room } = require('./lib/room');
 
 const PORT = Number(process.env.PORT) || 4777;
@@ -89,7 +89,7 @@ const server = http.createServer(async (req, res) => {
 // Is each CLI installed? (Sign-in problems show up when a turn runs.)
 function checkTools() {
   const probe = (cmd) => new Promise((resolve) => {
-    execFile(cmd, ['--version'], { shell: true, windowsHide: true, timeout: 20000 }, (err, stdout) => {
+    exec(`${cmd} --version`, { windowsHide: true, timeout: 20000 }, (err, stdout) => {
       resolve(err ? { ok: false } : { ok: true, version: stdout.trim().split('\n')[0] });
     });
   });

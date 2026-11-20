@@ -4,7 +4,8 @@
   "description": "A visual room where Claude (Claude Code CLI) and ChatGPT (Codex CLI) collaborate on a project folder while you watch.",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node check.js"
   },
   "license": "MIT",
   "engines": {
