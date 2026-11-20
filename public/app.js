@@ -1,0 +1,269 @@
+const TOKEN = document.querySelector('meta[name="room-token"]').content;
+const $ = (s) => document.querySelector(s);
+const NAMES = { claude: 'Claude', codex: 'Codex', user: 'You' };
+const LETTER = { claude: 'C', codex: 'G', user: 'You' };
+
+let state = { status: 'idle', config: null, timeline: [], turn: 0, speaking: null, next: null };
+let openActivity = null; // { who, el, list, count } for the turn in progress
+
+// ---- API -------------------------------------------------------------------
+
+async function api(path, body) {
+  const res = await fetch(`/api/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Room-Token': TOKEN },
+    body: JSON.stringify(body || {}),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+  return json;
+}
+
+function connect() {
+  const es = new EventSource(`/api/events?token=${encodeURIComponent(TOKEN)}`);
+  es.onmessage = (e) => {
+    const ev = JSON.parse(e.data);
+    if (ev.type === 'snapshot') { state = ev.state; renderAll(); }
+    else if (ev.type === 'entry') { state.timeline.push(ev.entry); renderEntry(ev.entry, true); }
+    else if (ev.type === 'status') { Object.assign(state, { status: ev.status, config: ev.config, turn: ev.turn, speaking: ev.speaking, next: ev.next }); renderChrome(); }
+  };
+}
+
+// ---- tiny, safe markdown ----------------------------------------------------
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function inline(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'); // drop link targets (often local file paths)
+}
+function markdown(text) {
+  const out = [];
+  const parts = String(text).split(/```[\w-]*\n?/);
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) { out.push(`<pre><code>${esc(part.replace(/\n$/, ''))}</code></pre>`); return; }
+    for (const block of part.split(/\n{2,}/)) {
+      const lines = block.split('\n').filter((l) => l.trim());
+      if (!lines.length) continue;
+      if (lines.every((l) => /^\s*([-*]|\d+\.)\s+/.test(l))) {
+        out.push(`<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*([-*]|\d+\.)\s+/, ''))}</li>`).join('')}</ul>`);
+      } else {
+        out.push(`<p>${lines.map(inline).join('<br>')}</p>`);
+      }
+    }
+  });
+  return out.join('');
+}
+
+// Split the agent's closing "NEXT:" / "DONE:" line out so it stands out.
+function splitHandoff(text) {
+  const lines = String(text).trimEnd().split('\n');
+  const last = lines[lines.length - 1] || '';
+  const m = last.match(/^\**\s*(NEXT|DONE)\s*:\**\s*(.*)$/i);
+  if (!m) return { body: text, handoff: null };
+  return { body: lines.slice(0, -1).join('\n'), handoff: { kind: m[1].toUpperCase(), text: m[2] } };
+}
+
+// ---- rendering --------------------------------------------------------------
+
+function timeOf(iso) { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+
+function nearBottom() {
+  const t = $('#timeline');
+  return t.scrollHeight - t.scrollTop - t.clientHeight < 120;
+}
+function scrollDown(force) {
+  const t = $('#timeline');
+  if (force) t.scrollTop = t.scrollHeight;
+}
+
+function el(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return d.firstElementChild;
+}
+
+function closeActivity() {
+  if (!openActivity) return;
+  const { el: box, count } = openActivity;
+  box.querySelector('.spinner')?.remove();
+  box.querySelector('.label').textContent = `${NAMES[openActivity.who]}'s actions`;
+  box.querySelector('.count').textContent = `${count} step${count === 1 ? '' : 's'}`;
+  box.open = false;
+  box.querySelectorAll('.live').forEach((li) => li.classList.remove('live'));
+  openActivity = null;
+}
+
+function renderEntry(e, live) {
+  const t = $('#timeline');
+  const stick = nearBottom();
+  $('#emptyState')?.remove();
+
+  switch (e.kind) {
+    case 'user':
+      t.append(el(`<div class="entry user"><div class="avatar small you">You</div><div class="body">
+        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${markdown(e.text)}</div></div></div>`));
+      break;
+
+    case 'turn':
+      closeActivity();
+      t.append(el(`<div class="turn-divider">${esc(NAMES[e.who])} · ${esc(e.text)}</div>`));
+      {
+        const box = el(`<details class="activity" open><summary><span class="spinner"></span>
+          <span class="label">${esc(NAMES[e.who])} is working</span><span class="count"></span></summary><ol></ol></details>`);
+        t.append(box);
+        openActivity = { who: e.who, el: box, list: box.querySelector('ol'), count: 0 };
+        if (!live) { /* replay: closed when its message arrives */ }
+      }
+      break;
+
+    case 'activity':
+      if (!openActivity || openActivity.who !== e.who) break;
+      openActivity.list.querySelectorAll('.live').forEach((li) => li.classList.remove('live'));
+      openActivity.list.append(el(`<li class="live">${esc(e.text)}</li>`));
+      openActivity.count += 1;
+      openActivity.el.querySelector('.count').textContent = `${openActivity.count} step${openActivity.count === 1 ? '' : 's'}`;
+      if (live) setPersonState(e.who, e.text, true);
+      break;
+
+    case 'message': {
+      closeActivity();
+      const { body, handoff } = splitHandoff(e.text);
+      t.append(el(`<div class="entry ${e.who}"><div class="avatar small ${e.who}">${LETTER[e.who]}</div><div class="body">
+        <div class="who">${esc(NAMES[e.who])}<time>${timeOf(e.time)}</time></div>
+        <div class="bubble">${markdown(body)}${handoff ? `<div class="handoff"><b>${handoff.kind === 'DONE' ? '✓ Done' : `→ Next for ${esc(NAMES[e.who === 'claude' ? 'codex' : 'claude'])}`}:</b> ${inline(handoff.text)}</div>` : ''}</div>
+        </div></div>`));
+      break;
+    }
+
+    case 'diff':
+      if (e.empty) { t.append(el(`<div class="diff empty">No file changes this turn.</div>`)); break; }
+      t.append(el(`<details class="diff"><summary>📝 <strong>${e.files.length} file${e.files.length === 1 ? '' : 's'} changed</strong> by ${esc(NAMES[e.who])}
+        <span class="sha" title="Git checkpoint. Undo with: git revert ${esc(e.sha)}">checkpoint ${esc(e.sha)}</span></summary>
+        <div class="files">${e.files.map(esc).join(' · ')}</div><pre>${renderPatch(e.patch)}</pre></details>`));
+      break;
+
+    case 'notice':
+      t.append(el(`<div class="notice">${esc(e.text)}</div>`));
+      break;
+
+    case 'error':
+      closeActivity();
+      t.append(el(`<div class="error-card">⚠ ${esc(e.text)}</div>`));
+      break;
+  }
+  if (stick || live === 'force') scrollDown(true);
+}
+
+function renderPatch(patch) {
+  return String(patch).split('\n').map((l) => {
+    const cls = l.startsWith('+++') || l.startsWith('---') || l.startsWith('diff ') || l.startsWith('index ') ? 'meta'
+      : l.startsWith('@@') ? 'hunk' : l.startsWith('+') ? 'add' : l.startsWith('-') ? 'del' : '';
+    return `<span class="${cls}">${esc(l) || ' '}</span>`;
+  }).join('');
+}
+
+function setPersonState(who, text, working) {
+  const s = $(`#state-${who}`);
+  s.textContent = text;
+  s.title = text;
+  s.classList.toggle('working', working);
+}
+
+function renderChrome() {
+  const { status, config, turn, speaking, next } = state;
+  const pill = $('#statusPill');
+  pill.textContent = status === 'running' && speaking ? `${NAMES[speaking]} is working` : status;
+  pill.className = `pill ${status}`;
+
+  const has = Boolean(config);
+  $('#setup').classList.toggle('hidden', has);
+  $('#progress').classList.toggle('hidden', !has);
+  $('#pauseBtn').classList.toggle('hidden', status !== 'running');
+  $('#stopBtn').classList.toggle('hidden', status !== 'running');
+  $('#continueBtn').classList.toggle('hidden', !has || status === 'running');
+  $('#newBtn').classList.toggle('hidden', !has || status === 'running');
+  $('#projectLabel').textContent = has ? `${config.project}  ·  ${config.goal}` : '';
+
+  if (has) {
+    $('#turnLabel').textContent = `Turn ${turn}`;
+    $('#turnMax').textContent = `of ${config.maxTurns}`;
+    $('#turnFill').style.width = `${Math.min(100, (turn / config.maxTurns) * 100)}%`;
+  }
+  for (const who of ['claude', 'codex']) {
+    $(`#role-${who}`).textContent = has ? (config.lead === who ? 'Lead' : 'Collaborator') : '';
+    const card = $(`#person-${who}`);
+    const isSpeaking = status === 'running' && speaking === who;
+    card.classList.toggle('speaking', isSpeaking);
+    card.classList.toggle(`${who}-glow`, isSpeaking);
+    if (isSpeaking) {
+      const st = $(`#state-${who}`);
+      if (!st.classList.contains('working')) { st.innerHTML = '<span class="dots">Working</span>'; st.classList.add('working'); }
+    } else {
+      setPersonState(who, has && next === who && status !== 'idle' ? 'Up next' : 'Waiting', false);
+    }
+  }
+}
+
+function renderAll() {
+  openActivity = null;
+  const t = $('#timeline');
+  t.innerHTML = '';
+  if (!state.timeline.length) {
+    t.append(el(`<div class="empty" id="emptyState"><div class="empty-icon">◎</div><h1>Claude and ChatGPT, working together</h1>
+      <p>Pick a project folder and a goal on the left. You'll see every message, action and code change here as it happens. Jump in with the box below anytime.</p></div>`));
+  }
+  for (const e of state.timeline) renderEntry(e, false);
+  if (state.status !== 'running') closeActivity();
+  renderChrome();
+  scrollDown(true);
+}
+
+// ---- wiring -----------------------------------------------------------------
+
+$('#setup').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  $('#setupError').textContent = '';
+  try {
+    await api('start', {
+      project: f.project.value, goal: f.goal.value, lead: f.lead.value,
+      maxTurns: Number(f.maxTurns.value), checkpoint: f.checkpoint.checked,
+    });
+    try { localStorage.setItem('mr.project', f.project.value); } catch { /* optional */ }
+  } catch (err) { $('#setupError').textContent = err.message; }
+});
+
+$('#composer').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = $('#say').value.trim();
+  if (!text) return;
+  if (!state.config) { // no meeting yet: use it as the goal
+    $('#setup').goal.value = text; $('#say').value = ''; $('#setup').goal.focus(); return;
+  }
+  try { await api('say', { text, to: $('#sayTo').value || undefined }); $('#say').value = ''; autosize(); }
+  catch (err) { alert(err.message); }
+});
+$('#say').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#composer').requestSubmit(); }
+});
+function autosize() { const s = $('#say'); s.style.height = 'auto'; s.style.height = `${Math.min(160, s.scrollHeight)}px`; }
+$('#say').addEventListener('input', autosize);
+
+$('#pauseBtn').addEventListener('click', () => api('pause').catch((e) => alert(e.message)));
+$('#stopBtn').addEventListener('click', () => { if (confirm('Stop the current turn right now? Half-finished edits stay in the folder.')) api('stop').catch((e) => alert(e.message)); });
+$('#continueBtn').addEventListener('click', () => api('continue', { to: $('#sayTo').value || undefined }).catch((e) => alert(e.message)));
+$('#newBtn').addEventListener('click', () => api('new').catch((e) => alert(e.message)));
+
+(async function init() {
+  try { const p = localStorage.getItem('mr.project'); if (p) $('#setup').project.value = p; } catch { /* optional */ }
+  connect();
+  try {
+    const t = await api('check');
+    $('#tools').innerHTML = ['claude', 'codex', 'git'].map((k) =>
+      t[k].ok ? `<span>✓ ${k}: ${esc(t[k].version)}</span>` : `<span class="bad">✗ ${k} not found. Install it first (see README).</span>`).join('');
+  } catch { $('#tools').textContent = ''; }
+})();

@@ -1,0 +1,102 @@
+// Meeting Room: local web server. Open http://127.0.0.1:4777 in a browser.
+//
+// Security: listens on 127.0.0.1 only; every API call must carry a random
+// per-run token (injected into the page) and a matching Host header, so other
+// websites can't start agents or read the conversation.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+const { Room } = require('./lib/room');
+
+const PORT = Number(process.env.PORT) || 4777;
+const HOST = '127.0.0.1';
+const TOKEN = crypto.randomBytes(24).toString('hex');
+const PUBLIC = path.join(__dirname, 'public');
+const ALLOWED_HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+
+const clients = new Set();
+const broadcast = (event) => {
+  const data = `data: ${JSON.stringify(event)}\n\n`;
+  for (const res of clients) res.write(data);
+};
+const room = new Room(broadcast);
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+
+function send(res, status, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+  res.end(typeof body === 'string' ? body : JSON.stringify(body));
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', (c) => { data += c; if (data.length > 1e6) req.destroy(); });
+    req.on('end', () => { try { resolve(data ? JSON.parse(data) : {}); } catch (e) { reject(e); } });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  if (!ALLOWED_HOSTS.has(req.headers.host)) return send(res, 403, { error: 'Bad host' });
+  const url = new URL(req.url, `http://${req.headers.host}`);
+
+  // ---- static page ----
+  if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {
+    const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    const full = path.join(PUBLIC, path.normalize(file));
+    if (!full.startsWith(PUBLIC) || !fs.existsSync(full)) return send(res, 404, 'Not found', 'text/plain');
+    let body = fs.readFileSync(full, 'utf8');
+    if (file === 'index.html') body = body.replace('__ROOM_TOKEN__', TOKEN);
+    return send(res, 200, body, MIME[path.extname(full)] || 'text/plain');
+  }
+
+  // ---- API (token required) ----
+  const token = req.headers['x-room-token'] || url.searchParams.get('token');
+  if (token !== TOKEN) return send(res, 401, { error: 'Missing or wrong token. Reload the page.' });
+
+  try {
+    if (req.method === 'GET' && url.pathname === '/api/events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+      res.write(`data: ${JSON.stringify({ type: 'snapshot', state: room.snapshot() })}\n\n`);
+      clients.add(res);
+      const ping = setInterval(() => res.write(': ping\n\n'), 25000);
+      req.on('close', () => { clients.delete(res); clearInterval(ping); });
+      return;
+    }
+    if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
+    const body = await readJson(req);
+    switch (url.pathname) {
+      case '/api/start': await room.start(body); break;
+      case '/api/say':
+        room.say(body.text);
+        if (room.config && room.status !== 'running') room.resume({ who: body.to });
+        break;
+      case '/api/continue': room.resume({ who: body.to, extraTurns: body.extraTurns }); break;
+      case '/api/pause': room.pause(); break;
+      case '/api/stop': room.stop(); break;
+      case '/api/new': if (room.status === 'running') throw new Error('Stop the meeting first.'); room.reset(); broadcast({ type: 'snapshot', state: room.snapshot() }); break;
+      case '/api/check': return send(res, 200, await checkTools());
+      default: return send(res, 404, { error: 'Unknown endpoint' });
+    }
+    send(res, 200, { ok: true });
+  } catch (err) {
+    send(res, 400, { error: err.message });
+  }
+});
+
+// Is each CLI installed? (Sign-in problems show up when a turn runs.)
+function checkTools() {
+  const probe = (cmd) => new Promise((resolve) => {
+    execFile(cmd, ['--version'], { shell: true, windowsHide: true, timeout: 20000 }, (err, stdout) => {
+      resolve(err ? { ok: false } : { ok: true, version: stdout.trim().split('\n')[0] });
+    });
+  });
+  return Promise.all([probe('claude'), probe('codex'), probe('git')]).then(([claude, codex, git]) => ({ claude, codex, git }));
+}
+
+server.listen(PORT, HOST, () => {
+  console.log(`Meeting Room is open at http://${HOST}:${PORT}`);
+  console.log('Press Ctrl+C to close it.');
+});

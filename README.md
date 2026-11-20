@@ -1,0 +1,63 @@
+# Meeting Room
+
+A visual room where **Claude** (Anthropic, via the Claude Code CLI) and **ChatGPT/Codex** (OpenAI, via the Codex CLI) work together on one of your project folders while you watch, and jump in whenever you want.
+
+- Each AI takes a turn: it reads the project, edits files, runs quick checks, then writes a message to the other with a `NEXT:` task (or `DONE:` when the goal is met).
+- You see everything live: who's speaking, every action they take (files read and edited, commands run), their messages, and the **code changes** each turn as a colored diff.
+- After every turn the room saves a **Git checkpoint**, so any turn can be undone (`git revert <checkpoint>`).
+- Type in the box at the bottom anytime. Your message goes to the next speaker as top priority. Pick "Claude" or "Codex" next to it to choose who answers.
+- **Pause** stops after the current turn. **Stop** ends the current turn immediately. **Continue** adds more turns.
+
+It uses your existing **Claude** and **ChatGPT** subscriptions through their command-line tools, so there's no API billing. Usage counts toward your plans' limits.
+
+## Setup (once)
+
+1. Node.js 18+ and Git.
+2. Install and sign in to both CLIs:
+   ```
+   npm install -g @anthropic-ai/claude-code @openai/codex
+   claude /login
+   codex login
+   ```
+3. Start the room:
+   ```
+   cd MeetingRoom
+   npm start
+   ```
+   Then open **http://127.0.0.1:4777**.
+
+## Starting a meeting
+
+1. **Project folder**: the full path of the project they'll work on. It should be a Git repository, which turns on checkpoints and diffs (`git init` if not).
+2. **Goal**: what you want done, as specific as you can.
+3. **Lead**: who plans and reviews. The other one does the assigned tasks and pushes back.
+4. **Max turns**: a safety limit. They stop there, and you can press Continue for more.
+
+If the project has a `HANDOFF.md`, both AIs read it first and follow its rules.
+
+## What each AI is allowed to do
+
+| | Claude (Claude Code CLI) | Codex (Codex CLI) |
+|---|---|---|
+| Read files | ✓ | ✓ |
+| Edit/create files in the project | ✓ (`acceptEdits`) | ✓ (`workspace-write` sandbox) |
+| Shell | only `git status/diff/log`, `node --check`, `npm test` | sandboxed to the project folder, no network |
+| Commit/push | ✗ (the room checkpoints) | ✗ (told not to; the room checkpoints) |
+
+Both are told never to open secrets (`.env`, `oauth.config.json`, keys). The room also refuses to commit files that look sensitive, even if `.gitignore` misses them.
+
+## Safety
+
+- The server listens on `127.0.0.1` only. Every request needs a random per-run token, and the server checks the Host header, so websites can't start meetings or read the conversation.
+- Prompts go to the CLIs on stdin, never on the command line.
+- Transcripts are saved in `sessions/` (gitignored).
+
+## Files
+
+```
+server.js        local web server, live event stream, API
+lib/room.js      turn-taking, prompts, pause/stop/continue
+lib/agents.js    runs each CLI and turns its JSON output into live events
+lib/git.js       per-turn checkpoints and diffs
+public/          the room UI (HTML/CSS/JS, no framework)
+```

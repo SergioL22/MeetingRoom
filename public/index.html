@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="room-token" content="__ROOM_TOKEN__" />
+  <title>Meeting Room</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◎</span>
+      <span>Meeting Room</span>
+    </div>
+    <div class="project" id="projectLabel"></div>
+    <div class="controls">
+      <span class="pill" id="statusPill">idle</span>
+      <button id="pauseBtn" class="hidden">Pause</button>
+      <button id="continueBtn" class="hidden primary">Continue</button>
+      <button id="stopBtn" class="hidden danger">Stop</button>
+      <button id="newBtn" class="hidden">New meeting</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <section class="people">
+        <div class="person" id="person-claude">
+          <div class="avatar claude">C</div>
+          <div class="info">
+            <div class="name">Claude <span class="vendor">Anthropic</span></div>
+            <div class="role" id="role-claude"></div>
+            <div class="state" id="state-claude">Waiting</div>
+          </div>
+        </div>
+        <div class="person" id="person-codex">
+          <div class="avatar codex">G</div>
+          <div class="info">
+            <div class="name">Codex <span class="vendor">OpenAI</span></div>
+            <div class="role" id="role-codex"></div>
+            <div class="state" id="state-codex">Waiting</div>
+          </div>
+        </div>
+        <div class="person">
+          <div class="avatar you">You</div>
+          <div class="info">
+            <div class="name">You</div>
+            <div class="role">Watching · can jump in anytime</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="progress hidden" id="progress">
+        <div class="progress-label"><span id="turnLabel">Turn 0</span><span id="turnMax"></span></div>
+        <div class="bar"><div class="fill" id="turnFill"></div></div>
+      </section>
+
+      <form id="setup" class="setup">
+        <h2>Start a meeting</h2>
+        <label>Project folder
+          <input name="project" required spellcheck="false" value="C:\Users\sergi\OneDrive\Desktop\Python\Projects\OneBox" />
+        </label>
+        <label>Goal
+          <textarea name="goal" rows="5" required placeholder="e.g. Block remote images in emails by default, with a 'Load images' button per message."></textarea>
+        </label>
+        <div class="row">
+          <label>Lead
+            <select name="lead">
+              <option value="claude">Claude</option>
+              <option value="codex">Codex</option>
+            </select>
+          </label>
+          <label>Max turns
+            <input name="maxTurns" type="number" min="1" max="30" value="6" />
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="checkpoint" checked /> Save a Git checkpoint after every turn</label>
+        <p class="error" id="setupError"></p>
+        <button class="primary big" type="submit">Start meeting</button>
+        <div class="tools" id="tools">Checking tools…</div>
+      </form>
+    </aside>
+
+    <main class="stage">
+      <div class="timeline" id="timeline">
+        <div class="empty" id="emptyState">
+          <div class="empty-icon">◎</div>
+          <h1>Claude and ChatGPT, working together</h1>
+          <p>Pick a project folder and a goal on the left. You'll see every message, action and code change here as it happens. Jump in with the box below anytime.</p>
+        </div>
+      </div>
+      <form class="composer" id="composer">
+        <textarea id="say" rows="1" placeholder="Say something to the room… (Enter to send, Shift+Enter for a new line)"></textarea>
+        <select id="sayTo" title="Who should answer">
+          <option value="">Next speaker</option>
+          <option value="claude">Claude</option>
+          <option value="codex">Codex</option>
+        </select>
+        <button class="primary" type="submit">Send</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

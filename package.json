@@ -1,0 +1,13 @@
+{
+  "name": "meeting-room",
+  "version": "0.1.0",
+  "description": "A visual room where Claude (Claude Code CLI) and ChatGPT (Codex CLI) collaborate on a project folder while you watch.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
