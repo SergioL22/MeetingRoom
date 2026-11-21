@@ -363,6 +363,7 @@ button:disabled { opacity: .5; cursor: default; }
 }
 .attachment-error { margin: 0; color: var(--danger); }
 .attachment-count { display: block; color: var(--muted); font-size: .85em; }
+.queued-note { display: block; margin-bottom: 4px; color: var(--muted); font-size: .85em; }
 
 :is(.side, .composer) :is(input, select, textarea):focus-visible {
   outline: none; border-color: var(--accent); box-shadow: var(--focus);

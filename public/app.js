@@ -234,10 +234,15 @@ function renderEntry(e, live) {
   $('#emptyState')?.remove();
 
   switch (e.kind) {
-    case 'user':
+    case 'user': {
+      const recipient = e.queuedFor === 'claude' || e.queuedFor === 'codex' ? NAMES[e.queuedFor] : '';
+      const queuedNote = e.queued
+        ? `<span class="queued-note">${recipient ? `Queued for ${esc(recipient)}` : 'Queued for the next turn'}</span>`
+        : '';
       t.append(el(`<div class="entry user"><div class="avatar small you">You</div><div class="body">
-        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}${e.attachments?.length ? `<span class="attachment-count">${e.attachments.length} image${e.attachments.length === 1 ? '' : 's'} attached</span>` : ''}</div></div></div>`));
+        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${queuedNote}${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}${e.attachments?.length ? `<span class="attachment-count">${e.attachments.length} image${e.attachments.length === 1 ? '' : 's'} attached</span>` : ''}</div></div></div>`));
       break;
+    }
 
     case 'turn':
       closeActivity();
