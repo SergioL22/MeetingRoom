@@ -168,3 +168,6 @@ Also keep:
 - `app.js` `confirmDialog({title, message, detail, okLabel, danger})` → Promise<boolean>, a themed `<dialog class="confirm-dialog">` (Escape/backdrop/Cancel = false; Cancel focused by default; focus returns to the opener). Replaces both native `confirm()` calls (Delete meeting, Stop). `alert()` calls are still native.
 - `styles.css`: `.confirm-dialog` panel/backdrop/animation and `button.danger-solid` (#c2412d, white ~5.1:1; hover #a83824 ~6.6:1).
 - Icon (TODO, Codex): `scripts/make-icon.js` still draws a blue gradient tile; needs the warm charcoal + terracotta palette and regenerating `assets/icon.ico`/`icon.png`.
+
+### Codex, 2026-11-21 (app icon palette)
+- Reviewed the themed confirmation dialog. Switched the icon tile to the app's warm charcoal gradient and kept the Claude and Codex colors. Rebuilt the PNG and ICO with Pillow without launching Electron. The live dialog and Windows icon still need a visual check after a full restart.

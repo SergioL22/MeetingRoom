@@ -7,7 +7,7 @@ const path = require('path');
 const SIZE = 256;
 const html = `<!doctype html><html style="overflow:hidden"><body style="margin:0;background:transparent;overflow:hidden"><style>::-webkit-scrollbar{display:none}svg{display:block}</style>
 <svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 256 256">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c8cff"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e2e2a"/><stop offset="1" stop-color="#161615"/></linearGradient></defs>
   <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#g)"/>
   <circle cx="92" cy="128" r="46" fill="#d97757"/>
   <circle cx="164" cy="128" r="46" fill="#10a37f" fill-opacity="0.92"/>
