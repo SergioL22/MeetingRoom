@@ -279,6 +279,11 @@ function renderEntry(e, live) {
       const divider = el(`<div class="turn-divider"><span>${esc(NAMES[e.who])} · ${esc(e.text)}<span class="turn-file-summary"></span></span></div>`);
       t.append(divider);
       turnFileSummary = divider.querySelector('.turn-file-summary');
+      if (e.rawLog) {
+        const rawBtn = el(`<button type="button" class="raw-log-btn" title="Show this turn's raw command-line output">raw output</button>`);
+        rawBtn.addEventListener('click', () => toggleRawLog(divider, rawBtn, e.rawLog));
+        divider.firstElementChild.append(rawBtn);
+      }
       {
         const box = el(`<details class="activity" open><summary><span class="spinner"></span>
           <span class="label">${esc(NAMES[e.who])} is ${quirkyVerb().toLowerCase()}…</span><span class="count"></span></summary><ol></ol></details>`);
@@ -428,6 +433,21 @@ function renderUsage(who) {
     parts.push(`Last turn (${input.toLocaleString()} input / ${output.toLocaleString()} output tokens)`);
   }
   $(`#usage-${who}`).textContent = parts.join(' · ');
+}
+
+// Show/hide a turn's raw CLI output in a panel right under its divider.
+async function toggleRawLog(divider, btn, rawLog) {
+  const open = divider.nextElementSibling;
+  if (open?.classList.contains('raw-log')) { open.remove(); btn.classList.remove('active'); return; }
+  const pre = el(`<pre class="raw-log">Loading…</pre>`);
+  divider.after(pre);
+  btn.classList.add('active');
+  try {
+    const { text } = await api(`rawlog?path=${encodeURIComponent(rawLog)}`, null, 'GET');
+    pre.textContent = text || '(empty)';
+  } catch (err) {
+    pre.textContent = err.message;
+  }
 }
 
 function renderAll() {

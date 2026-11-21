@@ -83,6 +83,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/sessions') {
       return send(res, 200, { sessions: Room.listSessions(), current: room.sessionFile ? path.basename(room.sessionFile) : null });
     }
+    if (req.method === 'GET' && url.pathname === '/api/rawlog') {
+      return send(res, 200, { text: Room.readRawLog(url.searchParams.get('path')) });
+    }
     if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
     const canAttach = url.pathname === '/api/start' || url.pathname === '/api/say';
     const body = await readJson(req, canAttach ? 15 * 1024 * 1024 : 1e6);

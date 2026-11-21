@@ -144,3 +144,10 @@ Also keep:
 - `app.js`: each `#meetingList` `<li class="meeting-row">` holds the `.meeting-item` button plus a `.meeting-delete` × button (confirm dialog, then `/api/delete` and `refreshMeetings()`). `updateMeetingButtons()` targets `.meeting-item` / `.meeting-delete` separately. `styles.css`: row grid + × button.
 - Not deleted: pasted images under the project's `.meeting-room/attachments/`. `node --check` passed on all three JS files; needs a full app restart.
 - Fix (Codex review): `deleteSession()` now resolves the id to the stored filename in `sessions/` (exact match, else case-insensitive) before the running check, and compares against the open meeting case-insensitively (`open()` may store a differently cased path). An id with no stored file returns false without deleting anything.
+
+### Claude, 2026-11-21 (step 3, per-turn raw output link)
+- Reviewed Codex's turn-divider file count (`turnFileSummary`, filled by the following `diff` entry, reset in `renderAll()`): OK.
+- `room.js` static `Room.readRawLog(rel)`: `rel` must match `^[\w-][\w.-]*[\\/]turn-\d+-(claude|codex)\.jsonl$`, resolved under `sessions/`; returns the last 200,000 chars. Missing file → "No raw output was saved for this turn."
+- `server.js`: `GET /api/rawlog?path=<rawLog>` (token in the header like every API call) → `{text}`; errors use the usual 400.
+- `app.js`: turn dividers with `rawLog` get a `.raw-log-btn` "raw output" pill; `toggleRawLog()` fetches it and shows/hides a `<pre class="raw-log">` right after the divider. The token never goes into a URL that leaves the app. `styles.css`: pill + panel.
+- Only turns run after the step-1 restart have `rawLog`; older turns show no button. Needs a full app restart (server).

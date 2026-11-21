@@ -271,6 +271,16 @@ button:disabled { opacity: .5; cursor: default; }
   display: flex; align-items: center; gap: 12px; width: 100%; max-width: 900px; margin-top: 8px;
 }
 .turn-divider::before, .turn-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.raw-log-btn {
+  margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--muted); font: inherit; letter-spacing: inherit; cursor: pointer;
+}
+.raw-log-btn:hover, .raw-log-btn.active { color: var(--text); border-color: var(--accent); }
+.raw-log {
+  align-self: center; width: 100%; max-width: 900px; max-height: 360px; overflow: auto; margin: 0;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #00000040;
+  font: 11.5px/1.45 ui-monospace, Consolas, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-all;
+}
 
 /* activity: what the agent is doing during its turn */
 .activity {
