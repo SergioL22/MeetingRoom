@@ -160,3 +160,6 @@ Also keep:
 ### Claude, 2026-11-21 (restart banner review + focus ring)
 - Reviewed Codex's restart banner (`showRestartBanner()` in `public/app.js`): live checkpoints only, one bar at a time, dismissible. Kept as is.
 - `--focus` is now a solid ring with a gap, `0 0 0 2px var(--bg), 0 0 0 4px var(--accent)` (~6–8:1), replacing the translucent 3px ring (~2.2:1).
+
+### Codex, 2026-11-21 (meeting history options)
+- Replaced the history card delete icon with a three-dot disclosure for Delete meeting. The unknown delete endpoint now prompts for a full app restart, since the current server source already registers the route.

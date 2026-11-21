@@ -209,7 +209,7 @@ button:disabled { opacity: .5; cursor: default; }
 .meeting-status { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
 #meetingList { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; }
 .meeting-item {
-  display: grid; gap: 3px; width: 100%; padding: 8px 10px; text-align: left;
+  display: grid; gap: 3px; width: 100%; padding: 8px 42px 8px 10px; text-align: left;
   border-color: var(--line); background: var(--panel-2); border-radius: var(--radius-sm);
 }
 .meeting-item[aria-current="true"] {
@@ -217,10 +217,15 @@ button:disabled { opacity: .5; cursor: default; }
 }
 .meeting-item > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meeting-meta { color: var(--muted); font-size: 12px; }
-.meeting-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: stretch; }
+.meeting-row { position: relative; min-width: 0; }
+.meeting-options {
+  position: absolute; top: 8px; right: 8px;
+  width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1;
+  color: var(--muted); border-color: transparent; background: transparent;
+}
 .meeting-delete {
-  width: 28px; padding: 0; font-size: 16px; line-height: 1; color: var(--muted);
-  border-color: var(--line); background: var(--panel-2); border-radius: var(--radius-sm);
+  display: block; margin: 4px 0 0 auto; padding: 5px 8px; font-size: 12px;
+  color: var(--danger);
 }
 .meeting-delete:hover:not(:disabled) { color: var(--danger, #d9534f); border-color: currentColor; }
 

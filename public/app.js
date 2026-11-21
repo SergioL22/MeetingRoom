@@ -137,7 +137,7 @@ async function refreshMeetings() {
     // Status events omit sessionId when starting a new meeting.
     state.sessionId = current;
     const list = $('#meetingList');
-    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+    const focused = list.contains(document.activeElement) ? document.activeElement : null;
     list.replaceChildren(...sessions.map((meeting) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
@@ -154,22 +154,47 @@ async function refreshMeetings() {
         .filter(Boolean).join(' · ');
       button.append(title, meta);
       button.addEventListener('click', () => openMeeting(meeting.id));
+      const options = document.createElement('button');
+      options.type = 'button';
+      options.className = 'meeting-options';
+      options.dataset.id = meeting.id;
+      options.textContent = '\u2026';
+      options.title = 'Meeting options';
+      options.setAttribute('aria-label', `Options for ${meeting.title}`);
       const remove = document.createElement('button');
       remove.type = 'button';
-      remove.className = 'meeting-delete';
+      remove.className = 'meeting-delete hidden';
       remove.dataset.id = meeting.id;
-      remove.textContent = '×';
-      remove.title = 'Delete this meeting';
+      remove.textContent = 'Delete meeting';
       remove.setAttribute('aria-label', `Delete meeting: ${meeting.title}`);
-      remove.addEventListener('click', () => deleteMeeting(meeting));
+      const setExpanded = (expanded) => {
+        options.setAttribute('aria-expanded', String(expanded));
+        remove.classList.toggle('hidden', !expanded);
+      };
+      setExpanded(false);
+      options.addEventListener('click', () => setExpanded(remove.classList.contains('hidden')));
+      item.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || remove.classList.contains('hidden')) return;
+        setExpanded(false);
+        options.focus();
+      });
+      remove.addEventListener('click', () => {
+        setExpanded(false);
+        options.focus();
+        deleteMeeting(meeting);
+      });
       item.className = 'meeting-row';
-      item.append(button, remove);
+      item.append(button, options, remove);
       return item;
     }));
     status.textContent = sessions.length ? '' : 'No saved meetings yet.';
     status.classList.toggle('hidden', Boolean(sessions.length));
     updateMeetingButtons();
-    if (focused) Array.from(list.querySelectorAll('button')).find((button) => button.dataset.id === focused)?.focus();
+    if (focused) {
+      const selector = focused.matches('.meeting-item') ? '.meeting-item' : '.meeting-options';
+      Array.from(list.querySelectorAll(selector))
+        .find((button) => button.dataset.id === focused.dataset.id)?.focus();
+    }
   } catch (err) {
     if (request !== meetingsRequest) return;
     status.textContent = err.message;
@@ -198,7 +223,9 @@ async function deleteMeeting(meeting) {
   try {
     await api('delete', { id: meeting.id });
   } catch (err) {
-    alert(err.message);
+    alert(err.message === 'Unknown endpoint'
+      ? 'Fully close and reopen Meeting Room, then try deleting the meeting again.'
+      : err.message);
   }
   refreshMeetings();
 }
