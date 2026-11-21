@@ -131,3 +131,9 @@ Also keep:
 - Plan: 1) save each turn's raw CLI output (done, below) 2) queue an interruption: honour `sayTo` while running and show "queued for X" on the message 3) per-turn changes: file list on the turn's diff card is already there; add a short changed-files summary on the turn divider and a "view raw output" link 4) "Restart needed" banner when a checkpoint touches `server.js`, `desktop.js`, `menu.js` or `lib/`.
 - `agents.js`: `runTurn(…, images, rawLogFile)` appends every stdout line unparsed, then stderr and the exit code, to `rawLogFile`. Write errors are swallowed so logging can't break a turn.
 - `room.js`: the log path is `sessions/<meeting>/turn-<n>-<who>.jsonl`. The turn entry carries it as `rawLog` (relative to `sessions/`, which is gitignored). The prompt itself isn't logged.
+
+### Claude, 2026-11-21 (step 2 backend, queued interruptions)
+- `server.js` `/api/say` passes `body.to` to `room.say(text, images, to)`.
+- `room.say()` while running: a valid `to` sets `room.queuedNext`; the user entry gets `queued: true, queuedFor` (= `queuedNext`, else the agent after the current speaker). Codex's timeline label (turn 28) reads these.
+- `loop()` applies `queuedNext` at the top of each iteration, so it wins over the normal alternation and survives a mid-turn Stop. `resume({who})` with an explicit `who` clears it. `reset()` clears it.
+- `node --check` passed on both files; a stub-agent simulation was blocked by permissions, so it's unrun.

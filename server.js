@@ -89,7 +89,7 @@ const server = http.createServer(async (req, res) => {
     switch (url.pathname) {
       case '/api/start': await room.start(body); break;
       case '/api/say':
-        room.say(body.text, body.images);
+        room.say(body.text, body.images, body.to);
         if (room.config && room.status !== 'running') room.resume({ who: body.to });
         break;
       case '/api/continue': room.resume({ who: body.to }); break;
