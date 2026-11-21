@@ -138,7 +138,7 @@ async function refreshMeetings() {
     state.sessionId = current;
     const list = $('#meetingList');
     const focused = list.contains(document.activeElement) ? document.activeElement : null;
-    list.replaceChildren(...sessions.map((meeting) => {
+    list.replaceChildren(...sessions.map((meeting, index) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
@@ -158,13 +158,15 @@ async function refreshMeetings() {
       options.type = 'button';
       options.className = 'meeting-options';
       options.dataset.id = meeting.id;
-      options.textContent = '\u2026';
+      options.textContent = '\u22ef'; // centered three dots (\u22ef), not the baseline ellipsis
       options.title = 'Meeting options';
       options.setAttribute('aria-label', `Options for ${meeting.title}`);
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'meeting-delete hidden';
       remove.dataset.id = meeting.id;
+      remove.id = `meeting-menu-${index}`;
+      options.setAttribute('aria-controls', remove.id);
       remove.textContent = 'Delete meeting';
       remove.setAttribute('aria-label', `Delete meeting: ${meeting.title}`);
       const setExpanded = (expanded) => {
@@ -177,6 +179,10 @@ async function refreshMeetings() {
         if (event.key !== 'Escape' || remove.classList.contains('hidden')) return;
         setExpanded(false);
         options.focus();
+      });
+      // Close the menu when focus or a click moves anywhere outside this row.
+      item.addEventListener('focusout', (event) => {
+        if (!item.contains(event.relatedTarget)) setExpanded(false);
       });
       remove.addEventListener('click', () => {
         setExpanded(false);
