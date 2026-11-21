@@ -98,6 +98,9 @@ const server = http.createServer(async (req, res) => {
       case '/api/stop': room.stop(); break;
       case '/api/new': if (room.status === 'running') throw new Error('Stop the meeting first.'); room.reset(); broadcast({ type: 'snapshot', state: room.snapshot() }); break;
       case '/api/open': room.open(body.id); broadcast({ type: 'snapshot', state: room.snapshot() }); break;
+      case '/api/delete':
+        if (room.deleteSession(body.id)) broadcast({ type: 'snapshot', state: room.snapshot() });
+        break;
       case '/api/check': return send(res, 200, await checkTools());
       default: return send(res, 404, { error: 'Unknown endpoint' });
     }

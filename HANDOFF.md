@@ -137,3 +137,9 @@ Also keep:
 - `room.say()` while running: a valid `to` sets `room.queuedNext`; the user entry gets `queued: true, queuedFor` (= `queuedNext`, else the agent after the current speaker). Codex's timeline label (turn 28) reads these.
 - `loop()` applies `queuedNext` at the top of each iteration, so it wins over the normal alternation and survives a mid-turn Stop. `resume({who})` with an explicit `who` clears it. `reset()` clears it.
 - `node --check` passed on both files; a stub-agent simulation was blocked by permissions, so it's unrun.
+
+### Claude, 2026-11-21 (user request: delete meetings from history)
+- `room.js` `deleteSession(id)`: id must match `^[\w-][\w.-]*\.json$` (no leading dot, so the raw-output folder name is never `.`/`..`). Removes `sessions/<id>` and the `sessions/<id minus .json>/` raw-output folder. Refuses only for the open meeting while it's running; deleting the open (idle) meeting calls `reset()` and returns true.
+- `server.js`: `POST /api/delete {id}`; broadcasts a fresh `snapshot` when the open meeting was deleted.
+- `app.js`: each `#meetingList` `<li class="meeting-row">` holds the `.meeting-item` button plus a `.meeting-delete` × button (confirm dialog, then `/api/delete` and `refreshMeetings()`). `updateMeetingButtons()` targets `.meeting-item` / `.meeting-delete` separately. `styles.css`: row grid + × button.
+- Not deleted: pasted images under the project's `.meeting-room/attachments/`. `node --check` passed on all three JS files; needs a full app restart.

@@ -103,10 +103,14 @@ function relativeMeetingDate(updated) {
 }
 
 function updateMeetingButtons() {
-  for (const button of $('#meetingList').querySelectorAll('button')) {
+  for (const button of $('#meetingList').querySelectorAll('.meeting-item')) {
     const current = button.dataset.id === state.sessionId;
     button.setAttribute('aria-current', String(current));
     button.disabled = state.status === 'running' || openingMeeting || current;
+  }
+  // Any meeting can be deleted except the one that's running.
+  for (const button of $('#meetingList').querySelectorAll('.meeting-delete')) {
+    button.disabled = openingMeeting || (state.status === 'running' && button.dataset.id === state.sessionId);
   }
 }
 
@@ -136,7 +140,16 @@ async function refreshMeetings() {
         .filter(Boolean).join(' · ');
       button.append(title, meta);
       button.addEventListener('click', () => openMeeting(meeting.id));
-      item.append(button);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'meeting-delete';
+      remove.dataset.id = meeting.id;
+      remove.textContent = '×';
+      remove.title = 'Delete this meeting';
+      remove.setAttribute('aria-label', `Delete meeting: ${meeting.title}`);
+      remove.addEventListener('click', () => deleteMeeting(meeting));
+      item.className = 'meeting-row';
+      item.append(button, remove);
       return item;
     }));
     status.textContent = sessions.length ? '' : 'No saved meetings yet.';
@@ -162,6 +175,18 @@ async function openMeeting(id) {
     openingMeeting = false;
     updateMeetingButtons();
   }
+}
+
+async function deleteMeeting(meeting) {
+  const current = meeting.id === state.sessionId;
+  const warning = current ? '\n\nThis is the open meeting, so the room will be cleared.' : '';
+  if (!confirm(`Delete "${meeting.title}" from Meeting History? This can't be undone.${warning}`)) return;
+  try {
+    await api('delete', { id: meeting.id });
+  } catch (err) {
+    alert(err.message);
+  }
+  refreshMeetings();
 }
 
 // ---- tiny, safe markdown ----------------------------------------------------
