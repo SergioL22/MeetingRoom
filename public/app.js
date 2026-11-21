@@ -188,10 +188,21 @@ function renderChrome() {
   $('#newBtn').classList.toggle('hidden', !has || status === 'running');
   $('#projectLabel').textContent = has ? `${config.project}  ·  ${config.goal || 'Open conversation'}` : '';
 
+  $('#liveSettings').classList.toggle('hidden', !has);
   if (has) {
+    const roundTurn = turn - (config.roundStart || 0);
+    const roundLen = config.maxTurns - (config.roundStart || 0);
     $('#turnLabel').textContent = `Turn ${turn}`;
-    $('#turnMax').textContent = `of ${config.maxTurns}`;
-    $('#turnFill').style.width = `${Math.min(100, (turn / config.maxTurns) * 100)}%`;
+    $('#turnMax').textContent = `round ends at ${config.maxTurns}`;
+    $('#turnFill').style.width = `${Math.min(100, Math.max(0, (roundTurn / Math.max(1, roundLen)) * 100))}%`;
+
+    // Keep the live settings in sync (but don't fight the user while typing).
+    if (document.activeElement !== $('#liveRound')) $('#liveRound').value = config.roundSize;
+    $('#liveAuto').checked = config.autoExtend;
+    $('#liveWait').checked = config.waitForUser;
+    $('#liveHint').textContent = config.autoExtend
+      ? `They keep going in rounds of ${config.roundSize} until you press Pause or Stop${config.goal ? ', or the goal is done' : ''}.`
+      : `They stop after turn ${config.maxTurns}. Press Continue for ${config.roundSize} more.`;
   }
   for (const who of ['claude', 'codex']) {
     $(`#role-${who}`).textContent = has ? (config.lead === who ? 'Lead' : 'Collaborator') : '';
@@ -232,6 +243,7 @@ async function startMeeting({ message } = {}) {
     project: f.project.value, goal: f.goal.value, message,
     first: $('#sayTo').value || undefined, lead: f.lead.value,
     maxTurns: Number(f.maxTurns.value), checkpoint: f.checkpoint.checked,
+    autoExtend: f.autoExtend.checked, waitForUser: f.waitForUser.checked,
   });
   try { localStorage.setItem('mr.project', f.project.value); } catch { /* optional */ }
 }
@@ -259,6 +271,12 @@ $('#say').addEventListener('keydown', (e) => {
 });
 function autosize() { const s = $('#say'); s.style.height = 'auto'; s.style.height = `${Math.min(160, s.scrollHeight)}px`; }
 $('#say').addEventListener('input', autosize);
+
+// Live meeting settings: saved the moment you change them.
+const saveSetting = (body) => api('settings', body).catch((e) => alert(e.message));
+$('#liveRound').addEventListener('change', (e) => saveSetting({ roundSize: Number(e.target.value) }));
+$('#liveAuto').addEventListener('change', (e) => saveSetting({ autoExtend: e.target.checked }));
+$('#liveWait').addEventListener('change', (e) => saveSetting({ waitForUser: e.target.checked }));
 
 $('#pauseBtn').addEventListener('click', () => api('pause').catch((e) => alert(e.message)));
 $('#stopBtn').addEventListener('click', () => { if (confirm('Stop the current turn right now? Half-finished edits stay in the folder.')) api('stop').catch((e) => alert(e.message)); });

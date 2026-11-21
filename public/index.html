@@ -56,6 +56,16 @@
         <div class="bar"><div class="fill" id="turnFill"></div></div>
       </section>
 
+      <section class="live-settings hidden" id="liveSettings">
+        <h2>Meeting settings</h2>
+        <label class="inline">Turns per round
+          <input id="liveRound" type="number" min="1" max="50" />
+        </label>
+        <label class="check"><input type="checkbox" id="liveAuto" /> Add more turns automatically</label>
+        <label class="check"><input type="checkbox" id="liveWait" /> Wait for me (stop for my reply in chats)</label>
+        <p class="hint left" id="liveHint"></p>
+      </section>
+
       <form id="setup" class="setup">
         <h2>Start a meeting</h2>
         <label>Project folder
@@ -71,10 +81,12 @@
               <option value="codex">Codex</option>
             </select>
           </label>
-          <label>Max turns
-            <input name="maxTurns" type="number" min="1" max="30" value="6" />
+          <label>Turns per round
+            <input name="maxTurns" type="number" min="1" max="50" value="10" />
           </label>
         </div>
+        <label class="check"><input type="checkbox" name="autoExtend" checked /> Add more turns automatically</label>
+        <label class="check"><input type="checkbox" name="waitForUser" /> Wait for me (stop for my reply in chats)</label>
         <label class="check"><input type="checkbox" name="checkpoint" checked /> Save a Git checkpoint after every turn</label>
         <p class="error" id="setupError"></p>
         <button class="primary big" type="submit">Start with this goal</button>

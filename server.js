@@ -73,7 +73,8 @@ const server = http.createServer(async (req, res) => {
         room.say(body.text);
         if (room.config && room.status !== 'running') room.resume({ who: body.to });
         break;
-      case '/api/continue': room.resume({ who: body.to, extraTurns: body.extraTurns }); break;
+      case '/api/continue': room.resume({ who: body.to }); break;
+      case '/api/settings': room.updateSettings(body); break;
       case '/api/pause': room.pause(); break;
       case '/api/stop': room.stop(); break;
       case '/api/new': if (room.status === 'running') throw new Error('Stop the meeting first.'); room.reset(); broadcast({ type: 'snapshot', state: room.snapshot() }); break;

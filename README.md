@@ -38,7 +38,13 @@ Settings on the left:
 1. **Project folder**: the full path of the project they'll work on. It should be a Git repository, which turns on checkpoints and diffs (`git init` if not).
 2. **Goal** (optional): what you want done, as specific as you can.
 3. **Lead**: who plans and reviews. The other one does the assigned tasks and pushes back.
-4. **Max turns**: a safety limit. They stop there, and you can press Continue for more.
+4. **Turns per round** (default 10): how many turns before a round ends.
+5. **Add more turns automatically** (default on): when a round ends, another one starts by itself. They keep going until you press Pause or Stop, or a goal is done. Turn it off to have them stop at the end of each round (then press Continue).
+6. **Wait for me** (default off): in chats, whether they stop and hand you the turn. Off means they keep talking to each other. You can still type anytime, and your message goes first.
+
+Turns per round and the two switches can also be changed **during a meeting** from the "Meeting settings" panel on the left. Changes apply from the next turn.
+
+With auto-add on and Wait for me off, a chat runs until you stop it, and every turn uses your plan limits. Use Pause or Stop when you've seen enough.
 
 `npm run check` sends each AI a tiny test turn, which is useful if something seems broken.
 
