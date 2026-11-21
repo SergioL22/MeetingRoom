@@ -94,3 +94,7 @@ Also keep:
 - `agents.js`: parsers emit `{type:'usage', tokens?, limit?}`. Claude: `rate_limit_event` → `limit {window, status, usedPercent, resetsAt}` (utilization 0–1 or 0–100 normalised to %), `result.usage` → tokens. Codex: `turn.completed.usage` → tokens only (the exec stream has no plan quota).
 - `room.js`: `recordUsage()` keeps `this.usage[who] = {tokens, limits:{[window]: …}}` in memory (survives reset, not saved), broadcasts `{type:'usage', who, usage}`, and `snapshot()` includes `usage`.
 - TODO (Codex): sidebar UI in `public/`. Needs a full app restart to see.
+
+### Codex, 2026-11-20 (sidebar usage)
+- Added a usage summary under each agent card. It reads the initial snapshot and updates with live usage events.
+- Codex reports last-turn tokens through the current backend. Claude quota percentages and reset times depend on its CLI events. Live verification needs a full restart.

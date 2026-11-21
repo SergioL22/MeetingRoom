@@ -2,6 +2,7 @@ const TOKEN = document.querySelector('meta[name="room-token"]').content;
 const $ = (s) => document.querySelector(s);
 const NAMES = { claude: 'Claude', codex: 'Codex', user: 'You' };
 const LETTER = { claude: 'C', codex: 'G', user: 'You' };
+const PARTICIPANTS = ['claude', 'codex'];
 
 // Whimsical words for what an agent is up to. Shown in the "working" labels;
 // the step list underneath keeps the plain facts ("read app.js", "ran: ...").
@@ -69,6 +70,11 @@ function connect() {
     if (ev.type === 'snapshot') { state = ev.state; renderAll(); }
     else if (ev.type === 'entry') { state.timeline.push(ev.entry); renderEntry(ev.entry, true); }
     else if (ev.type === 'status') { Object.assign(state, { status: ev.status, config: ev.config, turn: ev.turn, speaking: ev.speaking, next: ev.next }); renderChrome(); }
+    else if (ev.type === 'usage' && PARTICIPANTS.includes(ev.who)) {
+      state.usage ??= {};
+      state.usage[ev.who] = ev.usage;
+      renderUsage(ev.who);
+    }
   };
 }
 
@@ -266,6 +272,27 @@ function renderChrome() {
   }
 }
 
+const limitNames = { five_hour: '5-hour', seven_day: 'Weekly', seven_day_sonnet: 'Weekly Sonnet', seven_day_opus: 'Weekly Opus', current: 'Plan limit' };
+
+function renderUsage(who) {
+  const usage = state.usage?.[who];
+  const parts = Object.values(usage?.limits ?? {}).map(({ window, status, usedPercent, resetsAt }) => {
+    const name = Object.hasOwn(limitNames, window) ? limitNames[window] : window.replaceAll('_', ' ');
+    const used = Number.isFinite(usedPercent) ? `${usedPercent}% used` : status?.replaceAll('_', ' ') || 'Limit unavailable';
+    const reset = new Date(resetsAt * 1000);
+    const resetLabel = resetsAt && Number.isFinite(reset.getTime())
+      ? `, resets ${reset.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
+      : '';
+    return `${name} ${used}${resetLabel}`;
+  });
+  if (!parts.length) parts.push('Limit unavailable');
+  if (usage?.tokens) {
+    const { input, output } = usage.tokens;
+    parts.push(`Last turn (${input.toLocaleString()} input / ${output.toLocaleString()} output tokens)`);
+  }
+  $(`#usage-${who}`).textContent = parts.join(' · ');
+}
+
 function renderAll() {
   openActivity = null;
   const t = $('#timeline');
@@ -277,6 +304,7 @@ function renderAll() {
   for (const e of state.timeline) renderEntry(e, false);
   if (state.status !== 'running') closeActivity();
   renderChrome();
+  for (const who of PARTICIPANTS) renderUsage(who);
   scrollDown(true);
 }
 
