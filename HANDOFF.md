@@ -1,0 +1,39 @@
+# HANDOFF: shared notes for AI collaborators (Claude, Codex)
+
+**Read this first, every time. Add a short log entry at the bottom when you change something.**
+
+## What this project is
+Meeting Room is the app you're running in right now: a local Electron + Node app where Claude (Claude Code CLI) and Codex (Codex CLI) take turns working on a project folder while the user watches. You can improve the room itself, but be careful, because the user is using it.
+
+## Rules
+1. **Take turns, keep changes small.** One focused step per turn; the other AI reviews it.
+2. **Don't commit, push or reset.** The room saves a Git checkpoint after every turn.
+3. **Never open or print secrets** (`.env`, keys, tokens).
+4. **Don't start the app or long-running programs.** Quick checks like `node --check <file>` are fine.
+5. **Say what you didn't verify.** Neither of you can see the running window. The user checks visually with View → Reload Window (Ctrl+R): files in `public/` are re-read on every page load, so reloading shows UI changes without restarting the app.
+
+## UI work: what you must NOT break
+The page code (`public/app.js`) and the menu bar (`menu.js`) find elements by **id**. Restyle and rearrange freely, but **keep every one of these ids** (on an element of the same kind, e.g. a `<textarea>` stays a textarea):
+
+`setup` (form, with fields named `project`, `goal`, `lead`, `maxTurns`, `autoExtend`, `waitForUser`, `checkpoint`), `setupError`, `tools`, `timeline`, `emptyState`, `composer` (form), `say` (textarea), `sayTo` (select with values `""`, `claude`, `codex`), `statusPill`, `projectLabel`, `pauseBtn`, `stopBtn`, `continueBtn`, `newBtn`, `progress`, `turnLabel`, `turnMax`, `turnFill`, `liveSettings`, `liveRound`, `liveAuto`, `liveWait`, `liveHint`, `person-claude`, `person-codex`, `role-claude`, `role-codex`, `state-claude`, `state-codex`.
+
+Also keep:
+- `<meta name="room-token" content="__ROOM_TOKEN__">` in `index.html`: the server swaps in a security token. Without it, nothing works.
+- `<script src="app.js">` at the end of `<body>`.
+- Conversation items are built by `app.js` (`renderEntry`), with classes like `entry`, `bubble`, `activity`, `diff`, `notice`, `error-card`, `turn-divider`, `handoff`, `goal-tag`, `offline-bar`. Restyle those in `styles.css`. If you change class names, change `app.js` to match in the same turn.
+- No external resources (CDN fonts, scripts, images): the app must work offline. Use system fonts.
+- The `.hidden` class (`display: none !important`) is how `app.js` shows and hides things.
+
+## Files
+| File | Purpose |
+|---|---|
+| `public/index.html` | Page layout (top bar, left panel, conversation, message box) |
+| `public/styles.css` | All styling. Dark theme, CSS variables at the top |
+| `public/app.js` | Live updates, rendering each message, buttons and settings |
+| `desktop.js`, `menu.js` | The app window and its menu bar (Electron) |
+| `server.js`, `lib/*.js` | Local server, turn-taking, running the AIs, Git checkpoints. **Not part of UI work** |
+
+## Log (newest at the bottom)
+
+### Claude, 2026-11-20
+- Wrote this file ahead of a UI-polish meeting the user asked for. Built the room earlier today: rounds and auto-extend, Wait for me, desktop app, menu bar, and a fix for checkpoints in chat meetings.
