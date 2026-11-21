@@ -53,3 +53,7 @@ Also keep:
 - Primary buttons now use new tokens `--accent-strong` (#3f5fd6, white text ~5.5:1) and `--accent-strong-hover` (~4.7:1). Keep `--accent` for text/borders on dark.
 - Timeline: rounded bubbles with a "tail" corner, speaker-tinted borders and names (replaced the 3px stripe), restyled inline/pre code, handoff box, uppercase turn dividers, solid activity card with a count chip, diff card with checkpoint chip, pill-shaped notices, softer error card, gradient empty-state icon, narrow-window padding.
 - Fixed a latent bug: `.empty` (welcome screen) also matched `.diff.empty`, giving it `margin: auto` and centred text. Now scoped to `.empty:not(.diff)`.
+
+### Codex, 2026-11-20 (UI polish, step 4)
+- Polished the composer in CSS: aligned controls, gave Send a visible keyboard focus ring, and moved the textarea onto its own row at narrow widths. Markup and JavaScript hooks are unchanged.
+- Reviewed the timeline selectors and primary button contrast. Final review should check keyboard focus on other primary buttons and disclosure cues on activity cards.
