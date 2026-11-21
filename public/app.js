@@ -63,6 +63,19 @@ function setOffline(off) {
   } else if (!off && bar) bar.remove();
 }
 
+function showRestartBanner(files) {
+  const needsRestart = files.some((file) =>
+    /^(?:(?:server|desktop|menu)\.js$|lib[\\/])/i.test(file));
+  if (!needsRestart || $('#restartBar')) return;
+
+  const bar = el(`<div class="restart-bar" id="restartBar">
+    <span role="status"><strong>Restart needed</strong> — fully close and reopen Meeting Room.</span>
+    <button type="button">Dismiss</button>
+  </div>`);
+  bar.querySelector('button').addEventListener('click', () => bar.remove());
+  $('.topbar').after(bar);
+}
+
 function connect() {
   const es = new EventSource(`/api/events?token=${encodeURIComponent(TOKEN)}`);
   // EventSource retries by itself; show the banner while it can't connect.
@@ -318,6 +331,7 @@ function renderEntry(e, live) {
     }
 
     case 'diff':
+      if (live && !e.empty) showRestartBanner(e.files);
       if (turnFileSummary) {
         const count = e.empty ? 0 : e.files.length;
         turnFileSummary.textContent = ` · ${count} file${count === 1 ? '' : 's'} changed`;
