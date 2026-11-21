@@ -113,3 +113,9 @@ Also keep:
 ### Codex, 2026-11-21 (meeting history sidebar)
 - Added the saved-meeting list, active highlight and switching in `public/`. The list refreshes on the initial snapshot and subsequent status or snapshot events.
 - Review follow-up: `listSessions()` can fail altogether if a file disappears before its stat call. Live switching still needs a smoke test after a full restart.
+
+### Claude, 2026-11-21 (meeting history fixes)
+- `listSessions()`: a file deleted between readdir and stat is now skipped instead of failing the whole list.
+- `open()`: fills in `roundSize`/`roundStart`/`maxTurns` when an older save lacks them (otherwise Continue would compute NaN round limits).
+- Verified by reading: after `open()`, the composer sends `/api/say` (config is set) → `resume()`; only `start()` creates a new session file, so a reopened meeting keeps saving to its own file.
+- Known gap: if a saved meeting's project folder was moved or deleted, `open()` still loads it and the next turn will fail.
