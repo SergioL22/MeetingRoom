@@ -327,7 +327,8 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   align-self: center; font-size: 12px; color: var(--muted); text-align: center;
   display: flex; align-items: center; gap: 12px; width: 100%; max-width: 900px; margin-top: 8px;
 }
-.turn-divider::before, .turn-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+/* min-width keeps a stub of line on each side when long labels wrap at narrow widths */
+.turn-divider::before, .turn-divider::after { content: ''; flex: 1; min-width: 16px; height: 1px; background: var(--line); }
 .turn-divider > span { min-width: 0; overflow-wrap: anywhere; }
 .raw-log-btn {
   margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px;
@@ -346,7 +347,8 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
   padding: 8px 12px; font-size: 12.5px; color: var(--muted);
 }
-.activity summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; border-radius: 6px; }
+/* padding + equal negative margin: room for the focus ring without shifting the layout */
+.activity summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; }
 .activity summary::-webkit-details-marker { display: none; }
 .activity summary:hover { color: var(--text); }
 .activity summary .count {
@@ -362,7 +364,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 .activity[open] > summary::after, .diff[open] > summary::after { transform: rotate(90deg); }
 .activity summary:has(.count:empty)::after { margin-left: auto; }
-.activity summary:focus-visible { outline: none; box-shadow: var(--focus); }
+.activity summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); } /* gap matches the card, not the page */
 .diff summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 .activity ol { margin: 8px 0 2px; padding-left: 22px; display: grid; gap: 3px; }
 .activity li { overflow-wrap: anywhere; }
@@ -385,7 +387,8 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   margin-left: auto; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
   padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line);
 }
-.diff .files { padding: 0 14px 10px; font-size: 12px; color: var(--muted); }
+.diff .files { padding: 0 14px 10px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; } /* long paths would be clipped by overflow:hidden */
+.diff summary .sha { flex: none; }
 .diff pre { margin: 0; max-height: 480px; overflow: auto; font: 12px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; border-top: 1px solid var(--line); background: var(--bg); padding: 6px 0; }
 .diff pre span { display: block; padding: 0 14px; white-space: pre; }
 .diff .add { background: var(--add); color: var(--add-text); }
