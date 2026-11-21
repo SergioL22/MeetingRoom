@@ -67,11 +67,16 @@ input, select, textarea { transition: border-color .15s var(--ease), box-shadow 
 .project { flex: 1; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .controls { display: flex; align-items: center; gap: 8px; }
 .pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 11px 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
-  background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); text-transform: capitalize;
+  /* inline-block (not flex) so ::first-letter works; the dot is absolutely placed so it isn't the "first letter" */
+  display: inline-block; position: relative; line-height: 18px; white-space: nowrap;
+  padding: 3px 11px 3px 22px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--line);
 }
-.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .85; }
+.pill::first-letter { text-transform: uppercase; }
+.pill::before {
+  content: ''; position: absolute; left: 9px; top: calc(50% - 3.5px);
+  width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .85;
+}
 .pill.running { color: #6ee7a8; background: #12382a; border-color: #1f5c43; }
 .pill.running::before { animation: pulse 1.6s ease-in-out infinite; }
 .pill.paused { color: #f5cd5b; background: #3a2f10; border-color: #5c4a17; }
@@ -221,7 +226,7 @@ button:disabled { opacity: .5; cursor: default; }
 .entry.codex .who { color: color-mix(in srgb, var(--codex) 55%, var(--text)); }
 .entry.user { align-self: flex-end; flex-direction: row-reverse; max-width: 720px; }
 .entry.user .who { text-align: right; }
-.entry.user .who time { margin: 0 8px 0 0; }
+.entry.user .who time { margin: 0 0 0 8px; } /* time follows "You" in the markup, so the gap goes on its left */
 .entry.user .bubble { background: #1d2848; border-color: #2c3e70; border-radius: var(--radius-lg); border-top-right-radius: 6px; }
 .bubble p { margin: 0 0 8px; }
 .bubble p:last-child, .bubble ul:last-child, .bubble pre:last-child { margin-bottom: 0; }
@@ -262,11 +267,11 @@ button:disabled { opacity: .5; cursor: default; }
 .activity summary .count:empty { display: none; }
 /* expand/collapse cue (flex summaries lose the native marker) */
 .activity summary::after, .diff summary::after {
-  content: ''; flex: none; width: 6px; height: 6px; margin: 0 2px 2px 4px;
-  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg); opacity: .7; transition: transform .15s var(--ease);
+  /* a real › glyph: points right at rest, turns to point down when open */
+  content: '›'; flex: none; width: 12px; margin-left: 4px; text-align: center;
+  font-size: 16px; line-height: 1; opacity: .7; transition: transform .15s var(--ease);
 }
-.activity[open] > summary::after, .diff[open] > summary::after { transform: rotate(45deg); }
+.activity[open] > summary::after, .diff[open] > summary::after { transform: rotate(90deg); }
 .activity summary:has(.count:empty)::after { margin-left: auto; }
 .activity summary:focus-visible { outline: none; box-shadow: var(--focus); }
 .diff summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }

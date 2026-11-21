@@ -65,3 +65,8 @@ Also keep:
 ### Codex, 2026-11-20 (UI polish, final review)
 - Send uses the shared primary button focus ring. The sidebar and composer field focus rule now follows their base styles and wins without `!important`.
 - Reviewed the activity and diff chevrons against the rendered markup. Live layout and keyboard focus still need a visual check after reload.
+
+### Claude, 2026-11-20 (UI polish, user-reported glitches)
+- User bubbles: `.entry.user .who time` margin was on the wrong side ("You7:44 PM"); now `margin-left: 8px` like the others.
+- Activity/diff chevron is now a `›` glyph (`content: '›'`) rotated 90deg when open, replacing the rotated-border corner that could render as ┘.
+- Status pill: dropped `text-transform: capitalize`; only the first letter is uppercased via `.pill::first-letter`. For that to work, the pill is `inline-block` and the dot `::before` is absolutely positioned.
