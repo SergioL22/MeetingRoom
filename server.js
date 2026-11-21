@@ -1,4 +1,6 @@
-// Meeting Room: local web server. Open http://127.0.0.1:4777 in a browser.
+// Meeting Room: local web server.
+// - `npm start` runs it standalone at http://127.0.0.1:4777 (open in a browser).
+// - The desktop app (app.js) starts it on a free port and shows it in a window.
 //
 // Security: listens on 127.0.0.1 only; every API call must carry a random
 // per-run token (injected into the page) and a matching Host header, so other
@@ -10,11 +12,10 @@ const crypto = require('crypto');
 const { exec } = require('child_process');
 const { Room } = require('./lib/room');
 
-const PORT = Number(process.env.PORT) || 4777;
 const HOST = '127.0.0.1';
 const TOKEN = crypto.randomBytes(24).toString('hex');
 const PUBLIC = path.join(__dirname, 'public');
-const ALLOWED_HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+let ALLOWED_HOSTS = new Set(); // filled in once the port is known
 
 const clients = new Set();
 const broadcast = (event) => {
@@ -97,7 +98,30 @@ function checkTools() {
   return Promise.all([probe('claude'), probe('codex'), probe('git')]).then(([claude, codex, git]) => ({ claude, codex, git }));
 }
 
-server.listen(PORT, HOST, () => {
-  console.log(`Meeting Room is open at http://${HOST}:${PORT}`);
-  console.log('Press Ctrl+C to close it.');
-});
+// Start listening. port 0 = any free port. Resolves to { url, room, close }.
+function startServer(port = 4777) {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, HOST, () => {
+      const actual = server.address().port;
+      ALLOWED_HOSTS = new Set([`127.0.0.1:${actual}`, `localhost:${actual}`]);
+      resolve({
+        url: `http://${HOST}:${actual}`,
+        room,
+        close: () => { room.stop(); for (const res of clients) res.end(); server.close(); },
+      });
+    });
+  });
+}
+
+module.exports = { startServer };
+
+if (require.main === module) {
+  startServer(Number(process.env.PORT) || 4777).then(({ url }) => {
+    console.log(`Meeting Room is open at ${url}`);
+    console.log('Press Ctrl+C to close it.');
+  }, (err) => {
+    console.error(err.code === 'EADDRINUSE' ? 'Port 4777 is busy. Is the Meeting Room already open?' : err.message);
+    process.exit(1);
+  });
+}

@@ -19,12 +19,18 @@ It uses your existing **Claude** and **ChatGPT** subscriptions through their com
    claude /login
    codex login
    ```
-3. Start the room:
+3. Install the app and create shortcuts:
    ```
    cd MeetingRoom
-   npm start
+   npm install
+   npm run shortcuts
    ```
-   Then open **http://127.0.0.1:4777**.
+   This adds **Meeting Room** to your Desktop and Start menu.
+
+## Opening it
+
+- **Double-click "Meeting Room"** on the Desktop or in the Start menu. It opens in its own window, and the room starts and stops with the window. Opening it again while it's open brings the existing window forward. If a meeting is running when you close the window, it asks first.
+- Or from a terminal: `npm run app` for the window, or `npm start` for the browser version at http://127.0.0.1:4777.
 
 ## Starting a meeting
 
@@ -70,9 +76,11 @@ Both are told never to open secrets (`.env`, `oauth.config.json`, keys). The roo
 ## Files
 
 ```
-server.js        local web server, live event stream, API
+desktop.js       the desktop app: starts the server on a free port, shows it in a window
+server.js        local web server, live event stream, API (also runs standalone)
 lib/room.js      turn-taking, prompts, pause/stop/continue
 lib/agents.js    runs each CLI and turns its JSON output into live events
 lib/git.js       per-turn checkpoints and diffs
 public/          the room UI (HTML/CSS/JS, no framework)
+scripts/         make-icon.js (draws assets/icon.ico), make-shortcuts.ps1
 ```
