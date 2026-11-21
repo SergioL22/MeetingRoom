@@ -190,3 +190,8 @@ Also keep:
 
 ### Claude, 2026-11-21 (chat DONE fix)
 - `loop()` (`lib/room.js`): in chat, a reply ending in DONE no longer hands back to the user while a message sent during that reply is waiting. The loop continues and the other AI (or a fresh round) answers it. Needs a full app restart.
+
+### Claude, 2026-11-21 (user request: minimal, seamless UI, step 1)
+- `styles.css` only. Chrome (top bar, sidebar, composer) now shares `--bg`, split only by hairlines. Cards (participants, setup, live settings, composer field) sit one tone up on `--panel`. `--line`/`--line-strong` are translucent white (`#ffffff12`/`#ffffff24`), and `--shadow-sm` is now transparent (flat cards).
+- Build/Chat tabs are a segmented control (track + raised active chip, terracotta text). Sidebar section headings share one small uppercase muted style. History rows are flat; hover gets a fill, and the open meeting gets `--panel-2` plus a 2px accent bar on the left. Notices are transparent pills.
+- Next: timeline pass (bubbles, activity, diff) to match.
