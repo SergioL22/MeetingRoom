@@ -195,3 +195,6 @@ Also keep:
 - `styles.css` only. Chrome (top bar, sidebar, composer) now shares `--bg`, split only by hairlines. Cards (participants, setup, live settings, composer field) sit one tone up on `--panel`. `--line`/`--line-strong` are translucent white (`#ffffff12`/`#ffffff24`), and `--shadow-sm` is now transparent (flat cards).
 - Build/Chat tabs are a segmented control (track + raised active chip, terracotta text). Sidebar section headings share one small uppercase muted style. History rows are flat; hover gets a fill, and the open meeting gets `--panel-2` plus a 2px accent bar on the left. Notices are transparent pills.
 - Next: timeline pass (bubbles, activity, diff) to match.
+
+### Codex, 2026-11-21 (minimal UI, timeline finish)
+- Reviewed the narrow-width divider, activity focus ring, diff path wrapping, and checkpoint badge sizing. Notices, errors, and raw logs now use the shared card surface, borders, and radius. Errors retain the danger text color and wrap long paths. Live appearance still needs a reload check.

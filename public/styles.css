@@ -337,7 +337,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .raw-log-btn:hover, .raw-log-btn.active { color: var(--text); border-color: var(--accent); }
 .raw-log {
   align-self: center; width: 100%; max-width: 900px; max-height: 360px; overflow: auto; margin: 0;
-  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #00000040;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
   font: 11.5px/1.45 ui-monospace, Consolas, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-all;
 }
 
@@ -399,11 +399,11 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 
 .notice {
   align-self: center; color: var(--muted); font-size: 12px; text-align: center; max-width: 700px;
-  padding: 4px 12px; border-radius: 999px; background: transparent; border: 1px solid var(--line);
+  padding: 4px 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
 }
 .error-card {
-  margin-left: 42px; max-width: 858px; border: 1px solid #6b2121; background: #2a1215; color: #ffb4ab;
-  border-radius: var(--radius); padding: 10px 14px; font-size: 13px;
+  margin-left: 42px; max-width: 858px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--danger);
+  border-radius: var(--radius); padding: 10px 14px; font-size: 13px; overflow-wrap: anywhere;
 }
 
 @media (max-width: 860px) {
