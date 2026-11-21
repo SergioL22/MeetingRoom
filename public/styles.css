@@ -1,17 +1,18 @@
 :root {
-  --bg: #0d0f14;
-  --panel: #14171e;
-  --panel-2: #1b1f28;
-  --panel-3: #232836;
-  --line: #262b37;
-  --line-strong: #353c4c;
-  --text: #e9ebf1;
-  --muted: #8b93a5;
+  --bg: #161615;
+  --panel: #1e1e1c;
+  --panel-2: #252522;
+  --panel-3: #2e2e2a;
+  --line: #34342f;
+  --line-strong: #474740;
+  --text: #efede8;
+  --muted: #aaa9a2;
   --accent: #7091ff;
   --accent-hover: #86a2ff;
   --accent-soft: #7091ff26;
-  --accent-strong: #3f5fd6;       /* filled buttons: white text 5.5:1 */
-  --accent-strong-hover: #4a6ae0; /* white text 4.7:1 */
+  --accent-strong: #e8e9e6;
+  --accent-strong-hover: #fff;
+  --accent-ink: #1a1b19;
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
@@ -61,7 +62,7 @@ input, select, textarea { transition: border-color .15s var(--ease), box-shadow 
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; letter-spacing: -.01em; }
 .logo {
   width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
-  color: #fff; font-size: 17px; background: linear-gradient(135deg, var(--accent), #9b7bff);
+  color: #fff; font-size: 17px; background: linear-gradient(135deg, #9d4b31, #216755);
   box-shadow: 0 2px 8px #7091ff4d;
 }
 .project { flex: 1; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -92,7 +93,7 @@ button {
 button:hover { background: var(--panel-3); border-color: #4a5266; }
 button:active:not(:disabled) { transform: translateY(1px); }
 button:focus-visible { outline: none; box-shadow: var(--focus); }
-button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; font-weight: 600; box-shadow: 0 1px 2px #0000004d, inset 0 1px 0 #ffffff26; }
+button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); font-weight: 600; box-shadow: 0 1px 2px #0000004d, inset 0 1px 0 #ffffff26; }
 button.primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
 button.primary:focus-visible { box-shadow: var(--focus), 0 1px 2px #0000004d; }
 button.danger { color: var(--danger); border-color: #5c2a2a; }
@@ -226,7 +227,7 @@ button:disabled { opacity: .5; cursor: default; }
 .empty p { margin: 0 0 6px; }
 .empty-icon {
   width: 64px; height: 64px; margin: 0 auto; border-radius: 18px; display: grid; place-items: center;
-  font-size: 34px; color: #fff; background: linear-gradient(135deg, var(--accent), #9b7bff);
+  font-size: 34px; color: #fff; background: linear-gradient(135deg, #9d4b31, #216755);
   box-shadow: 0 8px 28px #7091ff40;
 }
 
@@ -240,15 +241,18 @@ button:disabled { opacity: .5; cursor: default; }
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);
   border-top-left-radius: 6px; padding: 12px 16px; overflow-wrap: anywhere; box-shadow: var(--shadow-sm);
 }
-/* Speaker colour as a tinted border and name, instead of a hard 3px stripe. */
-.entry.claude .bubble { border-color: color-mix(in srgb, var(--claude) 28%, var(--line)); }
+.entry.claude .bubble {
+  background: color-mix(in srgb, var(--claude) 6%, var(--panel));
+  border-color: color-mix(in srgb, var(--claude) 28%, var(--line));
+  font: 16px/1.6 Georgia, serif;
+}
 .entry.codex .bubble { border-color: color-mix(in srgb, var(--codex) 28%, var(--line)); }
 .entry.claude .who { color: color-mix(in srgb, var(--claude) 55%, var(--text)); }
 .entry.codex .who { color: color-mix(in srgb, var(--codex) 55%, var(--text)); }
 .entry.user { align-self: flex-end; flex-direction: row-reverse; max-width: 720px; }
 .entry.user .who { text-align: right; }
 .entry.user .who time { margin: 0 0 0 8px; } /* time follows "You" in the markup, so the gap goes on its left */
-.entry.user .bubble { background: #1d2848; border-color: #2c3e70; border-radius: var(--radius-lg); border-top-right-radius: 6px; }
+.entry.user .bubble { background: var(--panel-3); border-color: var(--line-strong); border-radius: var(--radius-lg); border-top-right-radius: 6px; }
 .bubble p { margin: 0 0 8px; }
 .bubble p:last-child, .bubble ul:last-child, .bubble pre:last-child { margin-bottom: 0; }
 .bubble code {
