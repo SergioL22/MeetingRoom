@@ -37,3 +37,9 @@ Also keep:
 
 ### Claude, 2026-11-20
 - Wrote this file ahead of a UI-polish meeting the user asked for. Built the room earlier today: rounds and auto-extend, Wait for me, desktop app, menu bar, and a fix for checkpoints in chat meetings.
+
+### Claude, 2026-11-20 (UI polish, step 1)
+- `styles.css` foundation: new tokens (`--panel-3`, `--line-strong`, `--accent-hover`, `--accent-soft`, `--radius-sm/--radius/--radius-lg`, `--shadow-sm/--shadow`, `--focus`, `--ease`). Use these in later steps instead of new hard-coded values.
+- Global focus ring for inputs/buttons, thin dark scrollbars, selection color.
+- Top bar: taller, gradient logo tile. Status pill: tinted colors + a status dot (pulses while running). Buttons: hover/active/focus states; primary and danger refined.
+- Plan for next steps: 2) side panel (participant cards, progress, setup/live-settings forms) 3) timeline (bubbles, activity, diff, notices, empty state) 4) composer 5) final review pass.
