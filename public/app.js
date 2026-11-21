@@ -3,6 +3,26 @@ const $ = (s) => document.querySelector(s);
 const NAMES = { claude: 'Claude', codex: 'Codex', user: 'You' };
 const LETTER = { claude: 'C', codex: 'G', user: 'You' };
 
+// Whimsical words for what an agent is up to. Shown in the "working" labels;
+// the step list underneath keeps the plain facts ("read app.js", "ran: ...").
+const QUIRKY = {
+  think: ['Cogitating', 'Ruminating', 'Yapping', 'Pontificating', 'Sesquipedalianizing', 'Musing', 'Philosophizing'],
+  read: ['Perusing', 'Scrutinizing', 'Skimming', 'Squinting', 'Devouring'],
+  edit: ['Scribbling', 'Tinkering', 'Finagling', 'Wordsmithing', 'Bedazzling'],
+  search: ['Spelunking', 'Rummaging', 'Sleuthing', 'Ferreting', 'Truffle-hunting'],
+  run: ['Conjuring', 'Incanting', 'Wrangling', 'Abracadabra-ing'],
+  any: ['Yapping', 'Sesquipedalianizing', 'Noodling', 'Percolating', 'Discombobulating', 'Flibbertigibbeting',
+    'Confabulating', 'Hullaballooing', 'Shenaniganing', 'Kerfuffling', 'Galumphing', 'Moseying', 'Bamboozling'],
+};
+function quirkyVerb(stepText) {
+  const t = String(stepText || '');
+  const kind = t.startsWith('💭') ? 'think' : /^read\b/.test(t) ? 'read'
+    : /^(edited|wrote|created|deleted)\b/.test(t) ? 'edit' : /^(searched|looked for)\b/.test(t) ? 'search'
+      : /^(ran|command failed)\b/.test(t) ? 'run' : 'any';
+  const pool = QUIRKY[kind];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 let state = { status: 'idle', config: null, timeline: [], turn: 0, speaking: null, next: null };
 let openActivity = null; // { who, el, list, count } for the turn in progress
 
@@ -136,7 +156,7 @@ function renderEntry(e, live) {
       t.append(el(`<div class="turn-divider">${esc(NAMES[e.who])} · ${esc(e.text)}</div>`));
       {
         const box = el(`<details class="activity" open><summary><span class="spinner"></span>
-          <span class="label">${esc(NAMES[e.who])} is working</span><span class="count"></span></summary><ol></ol></details>`);
+          <span class="label">${esc(NAMES[e.who])} is ${quirkyVerb().toLowerCase()}…</span><span class="count"></span></summary><ol></ol></details>`);
         t.append(box);
         openActivity = { who: e.who, el: box, list: box.querySelector('ol'), count: 0 };
         if (!live) { /* replay: closed when its message arrives */ }
@@ -149,7 +169,11 @@ function renderEntry(e, live) {
       openActivity.list.append(el(`<li class="live">${esc(e.text)}</li>`));
       openActivity.count += 1;
       openActivity.el.querySelector('.count').textContent = `${openActivity.count} step${openActivity.count === 1 ? '' : 's'}`;
-      if (live) setPersonState(e.who, e.text, true);
+      if (live) {
+        const verb = quirkyVerb(e.text);
+        openActivity.el.querySelector('.label').textContent = `${NAMES[e.who]} is ${verb.toLowerCase()}…`;
+        setPersonState(e.who, `${verb}…`, true, e.text); // hover shows the real step
+      }
       break;
 
     case 'message': {
@@ -189,10 +213,10 @@ function renderPatch(patch) {
   }).join('');
 }
 
-function setPersonState(who, text, working) {
+function setPersonState(who, text, working, title = text) {
   const s = $(`#state-${who}`);
   s.textContent = text;
-  s.title = text;
+  s.title = title;
   s.classList.toggle('working', working);
 }
 
@@ -235,7 +259,7 @@ function renderChrome() {
     card.classList.toggle(`${who}-glow`, isSpeaking);
     if (isSpeaking) {
       const st = $(`#state-${who}`);
-      if (!st.classList.contains('working')) { st.innerHTML = '<span class="dots">Working</span>'; st.classList.add('working'); }
+      if (!st.classList.contains('working')) { st.innerHTML = `<span class="dots">${quirkyVerb()}</span>`; st.classList.add('working'); }
     } else {
       setPersonState(who, has && next === who && status !== 'idle' ? 'Up next' : 'Waiting', false);
     }

@@ -70,3 +70,7 @@ Also keep:
 - User bubbles: `.entry.user .who time` margin was on the wrong side ("You7:44 PM"); now `margin-left: 8px` like the others.
 - Activity/diff chevron is now a `›` glyph (`content: '›'`) rotated 90deg when open, replacing the rotated-border corner that could render as ┘.
 - Status pill: dropped `text-transform: capitalize`; only the first letter is uppercased via `.pill::first-letter`. For that to work, the pill is `inline-block` and the dot `::before` is absolutely positioned.
+
+### Claude, 2026-11-20 (user request: quirky action words + image paste plan)
+- `app.js`: `QUIRKY` word pools + `quirkyVerb(stepText)` choose a whimsical word for the step's kind (💭 think, read, edit, search, run, else any). They're used in the live activity header ("Claude is spelunking…") and the participant card ("Perusing…", hover shows the real step). The step list itself stays factual. `setPersonState` got an optional 4th `title` arg.
+- Image paste (planned, for Codex): needs `server.js`/`lib/room.js` too, outside `public/`, which the user's request allows. Plan: paste → data URL in the composer → `/api/say` (and `/api/start`) carry `images: [{name, dataUrl}]` → the server saves them under `<project>/.meeting-room/attachments/` and appends "Attached image: <relative path>" lines to the user's message, so both CLIs can open the file. `readJson` caps bodies at 1e6 bytes, so that limit must be raised for images.
