@@ -171,3 +171,10 @@ Also keep:
 
 ### Codex, 2026-11-21 (app icon palette)
 - Reviewed the themed confirmation dialog. Switched the icon tile to the app's warm charcoal gradient and kept the Claude and Codex colors. Rebuilt the PNG and ICO with Pillow without launching Electron. The live dialog and Windows icon still need a visual check after a full restart.
+
+### Claude, 2026-11-21 (user request: separate Chat tab; step 1, backend)
+- Plan: 1) backend `mode: 'chat'` (done, below) 2) UI: "Build" / "Chat" tabs in the top bar; Chat hides the project/goal/lead/rounds/checkpoint setup and starts with just a message; history list filtered by the active tab; opening a saved meeting switches to its tab 3) chat-specific polish (empty state, labels) 4) later, if wanted: let a chat run while a build meeting runs (needs a second `Room` and tagged events; today there's one room, so only one meeting runs at a time).
+- `room.js` `start({mode:'chat', message, first})`: no project needed. Agents run in `sessions/chat-workspace/` (gitignored); goal null, checkpoint off, waitForUser on, autoExtend off, round size 2. `config.mode` is `'chat'` or `'build'` (older saves lack it = build).
+- `resume()` gives a chat a fresh 2-turn round on every message, so each AI answers at most once per message. The end-of-round notice reads "Your turn. Type a reply below." in chats.
+- `buildChatPrompt()`: general-purpose group-chat prompt (no HANDOFF, no coding rules, don't touch files unless asked). The second AI is told the other already answered: add, correct or agree briefly, and end with DONE.
+- `listSessions()` items carry `mode`. Needs a full app restart.
