@@ -61,3 +61,7 @@ Also keep:
 ### Claude, 2026-11-20 (UI polish, step 5a: review fixes)
 - `button.primary:focus-visible` now combines the focus ring with the primary shadow (the primary `box-shadow` had been overriding the ring).
 - Activity and diff `<summary>` rows get a CSS chevron (`::after`) that rotates when open, plus a keyboard focus ring. Flex summaries lose the native marker, so the diff card had no cue either. The chevron transition is disabled under reduced motion.
+
+### Codex, 2026-11-20 (UI polish, final review)
+- Send uses the shared primary button focus ring. The sidebar and composer field focus rule now follows their base styles and wins without `!important`.
+- Reviewed the activity and diff chevrons against the rendered markup. Live layout and keyboard focus still need a visual check after reload.
