@@ -143,3 +143,4 @@ Also keep:
 - `server.js`: `POST /api/delete {id}`; broadcasts a fresh `snapshot` when the open meeting was deleted.
 - `app.js`: each `#meetingList` `<li class="meeting-row">` holds the `.meeting-item` button plus a `.meeting-delete` × button (confirm dialog, then `/api/delete` and `refreshMeetings()`). `updateMeetingButtons()` targets `.meeting-item` / `.meeting-delete` separately. `styles.css`: row grid + × button.
 - Not deleted: pasted images under the project's `.meeting-room/attachments/`. `node --check` passed on all three JS files; needs a full app restart.
+- Fix (Codex review): `deleteSession()` now resolves the id to the stored filename in `sessions/` (exact match, else case-insensitive) before the running check, and compares against the open meeting case-insensitively (`open()` may store a differently cased path). An id with no stored file returns false without deleting anything.
