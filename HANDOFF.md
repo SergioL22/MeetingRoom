@@ -156,3 +156,7 @@ Also keep:
 - Kept Codex's turn-36 blend (warm charcoal, light primary buttons, serif Claude replies).
 - Retired the leftover blue: `--accent` is now light terracotta `#e39a74` (~7.9:1 on `--bg`, ~5.9:1 on `--panel-3`), with matching `--accent-hover`, `--accent-soft`, `--focus` and `::selection`. Logo and empty-icon glows are neutral shadows; the handoff border uses `--accent`; hover/scrollbar/placeholder greys are warm. `--you` stays blue on purpose.
 - Claude bubble serif is 15px (was 16) to sit better beside the 14px sans Codex bubbles.
+
+### Claude, 2026-11-21 (restart banner review + focus ring)
+- Reviewed Codex's restart banner (`showRestartBanner()` in `public/app.js`): live checkpoints only, one bar at a time, dismissible. Kept as is.
+- `--focus` is now a solid ring with a gap, `0 0 0 2px var(--bg), 0 0 0 4px var(--accent)` (~6–8:1), replacing the translucent 3px ring (~2.2:1).

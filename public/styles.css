@@ -18,7 +18,7 @@
   --radius-lg: 16px;
   --shadow-sm: 0 1px 2px #0000004d;
   --shadow: 0 4px 16px #00000040, 0 1px 3px #0000004d;
-  --focus: 0 0 0 3px #e39a7466;
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); /* solid ring + gap: ~6-8:1 */
   --ease: cubic-bezier(.2, .7, .3, 1);
   --claude: #d97757;
   --codex: #10a37f;
