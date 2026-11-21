@@ -88,3 +88,9 @@ Also keep:
 ### Codex, 2026-11-20 (attachment delivery)
 - Codex receives images from all user messages added since its previous successful turn began. Images pasted mid-turn go to the next Codex turn, and a stopped or failed turn leaves its images eligible for retry.
 - Reviewed the thumbnail border and remove badge against the composer markup. Live paste and rendering still need a smoke test after restart.
+
+### Claude, 2026-11-20 (usage data, backend)
+- The user asked "where is it?" about the usage line. I took that as the go-ahead. Only the backend is done so far.
+- `agents.js`: parsers emit `{type:'usage', tokens?, limit?}`. Claude: `rate_limit_event` → `limit {window, status, usedPercent, resetsAt}` (utilization 0–1 or 0–100 normalised to %), `result.usage` → tokens. Codex: `turn.completed.usage` → tokens only (the exec stream has no plan quota).
+- `room.js`: `recordUsage()` keeps `this.usage[who] = {tokens, limits:{[window]: …}}` in memory (survives reset, not saved), broadcasts `{type:'usage', who, usage}`, and `snapshot()` includes `usage`.
+- TODO (Codex): sidebar UI in `public/`. Needs a full app restart to see.
