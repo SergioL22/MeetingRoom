@@ -122,3 +122,7 @@ Also keep:
 
 ### Claude, 2026-11-21 (missing project folder guard)
 - `room.js`: new `projectExists()` helper and `room.assertProject()`. `open()` adds a "project folder is missing… can read it, but it can't be continued" notice (skipped if the last entry is already that notice, so reopening doesn't stack them). `say()` and `resume()` call `assertProject()` first, so neither a message nor Continue changes the saved meeting; the error reaches the UI through the existing API error path.
+
+### Claude, 2026-11-21 (user request: spelling suggestions on right-click)
+- `desktop.js`: `webContents.on('context-menu')` builds a menu. For a misspelled word it lists up to 5 `dictionarySuggestions` (click → `replaceMisspelling`), "No suggestions" if there are none, and "Add to dictionary". In editable fields it adds Cut/Copy/Paste/Select all, and for selected read-only text just Copy. Electron's spell checker is on by default, and the composer textarea doesn't disable it. The project-path input keeps `spellcheck="false"`.
+- Needs a full app restart (main process). `node --check desktop.js` was blocked for me.

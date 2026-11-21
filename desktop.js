@@ -1,6 +1,6 @@
 // Meeting Room desktop app: starts the room's server on a free port and shows
 // it in its own window. Closing the window shuts everything down.
-const { app, BrowserWindow, dialog, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, nativeTheme } = require('electron');
 const path = require('path');
 const { buildMenu } = require('./menu');
 
@@ -58,6 +58,38 @@ async function open() {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
+  });
+
+  // Right-click menu: spelling suggestions for a misspelled word (Electron's
+  // built-in spell checker underlines it), plus the usual edit commands.
+  win.webContents.on('context-menu', (_e, params) => {
+    const items = [];
+    if (params.misspelledWord) {
+      const suggestions = (params.dictionarySuggestions || []).slice(0, 5);
+      for (const word of suggestions) {
+        items.push({ label: word, click: () => win.webContents.replaceMisspelling(word) });
+      }
+      if (!suggestions.length) items.push({ label: 'No suggestions', enabled: false });
+      items.push({
+        label: 'Add to dictionary',
+        click: () => win.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord),
+      });
+      items.push({ type: 'separator' });
+    }
+    const f = params.editFlags || {};
+    if (params.isEditable) {
+      items.push(
+        { label: 'Cut', role: 'cut', enabled: !!f.canCut },
+        { label: 'Copy', role: 'copy', enabled: !!f.canCopy },
+        { label: 'Paste', role: 'paste', enabled: !!f.canPaste },
+        { type: 'separator' },
+        { label: 'Select all', role: 'selectAll' },
+      );
+    } else if (params.selectionText) {
+      items.push({ label: 'Copy', role: 'copy' });
+    }
+    while (items.length && items[items.length - 1].type === 'separator') items.pop();
+    if (items.length) Menu.buildFromTemplate(items).popup({ window: win });
   });
 
   // Don't lose a meeting by accident.
