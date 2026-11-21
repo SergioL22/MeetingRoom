@@ -178,3 +178,8 @@ Also keep:
 - `resume()` gives a chat a fresh 2-turn round on every message, so each AI answers at most once per message. The end-of-round notice reads "Your turn. Type a reply below." in chats.
 - `buildChatPrompt()`: general-purpose group-chat prompt (no HANDOFF, no coding rules, don't touch files unless asked). The second AI is told the other already answered: add, correct or agree briefly, and end with DONE.
 - `listSessions()` items carry `mode`. Needs a full app restart.
+
+### Codex, 2026-11-21 (separate Chat tab, step 2)
+- Added Build and Chat controls in the top bar. History and the visible timeline follow the selected mode, and Chat starts from the composer without project settings.
+- The other tab can be browsed during a run. Starting or opening a different session waits until the current run ends. Older saved sessions appear under Build.
+- Syntax and whitespace checks passed. Live checks need a full restart. Review follow-up: a queued recipient can override normal alternation and give the same agent both replies in a chat round.

@@ -25,6 +25,10 @@ function quirkyVerb(stepText) {
 }
 
 let state = { status: 'idle', config: null, timeline: [], turn: 0, speaking: null, next: null, sessionId: null };
+let roomMode = 'build';
+let receivedSnapshot = false;
+const modeOf = (record) => record?.mode === 'chat' ? 'chat' : 'build';
+const isCurrentRoom = () => Boolean(state.config) && modeOf(state.config) === roomMode;
 let openActivity = null; // { who, el, list, count } for the turn in progress
 let turnFileSummary = null;
 let meetingsRequest = 0;
@@ -83,13 +87,26 @@ function connect() {
   es.onopen = () => setOffline(false);
   es.onmessage = (e) => {
     const ev = JSON.parse(e.data);
-    if (ev.type === 'snapshot') { state = ev.state; renderAll(); }
+    if (ev.type === 'snapshot') {
+      state = ev.state;
+      if (state.config && !receivedSnapshot) roomMode = modeOf(state.config);
+      receivedSnapshot = true;
+      renderAll();
+    }
     else if (ev.type === 'entry') {
+      const startsTimeline = ev.entry.id === 1;
+      if (startsTimeline) state.timeline = [];
       state.timeline.push(ev.entry);
-      renderEntry(ev.entry, true);
+      if (startsTimeline) renderAll();
+      else if (isCurrentRoom()) renderEntry(ev.entry, true);
       if (ev.entry.queued || ev.entry.kind === 'turn') renderChrome();
     }
-    else if (ev.type === 'status') { Object.assign(state, { status: ev.status, config: ev.config, turn: ev.turn, speaking: ev.speaking, next: ev.next }); renderChrome(); }
+    else if (ev.type === 'status') {
+      const wasCurrent = isCurrentRoom();
+      Object.assign(state, { status: ev.status, config: ev.config, turn: ev.turn, speaking: ev.speaking, next: ev.next });
+      if (wasCurrent !== isCurrentRoom() || !isCurrentRoom()) renderAll();
+      else renderChrome();
+    }
     else if (ev.type === 'usage' && PARTICIPANTS.includes(ev.who)) {
       state.usage ??= {};
       state.usage[ev.who] = ev.usage;
@@ -132,8 +149,9 @@ async function refreshMeetings() {
   const request = ++meetingsRequest;
   const status = $('#meetingStatus');
   try {
-    const { sessions, current } = await api('sessions', undefined, 'GET');
+    const { sessions: saved, current } = await api('sessions', undefined, 'GET');
     if (request !== meetingsRequest) return;
+    const sessions = saved.filter((meeting) => modeOf(meeting) === roomMode);
     // Status events omit sessionId when starting a new meeting.
     state.sessionId = current;
     const list = $('#meetingList');
@@ -149,11 +167,11 @@ async function refreshMeetings() {
       button.title = meeting.title;
       const meta = document.createElement('span');
       meta.className = 'meeting-meta';
-      const project = meeting.project?.split(/[\\/]/).filter(Boolean).pop();
+      const project = roomMode === 'build' && meeting.project?.split(/[\\/]/).filter(Boolean).pop();
       meta.textContent = [project, `${meeting.turn} ${meeting.turn === 1 ? 'turn' : 'turns'}`, relativeMeetingDate(meeting.updated)]
         .filter(Boolean).join(' · ');
       button.append(title, meta);
-      button.addEventListener('click', () => openMeeting(meeting.id));
+      button.addEventListener('click', () => openMeeting(meeting));
       const options = document.createElement('button');
       options.type = 'button';
       options.className = 'meeting-options';
@@ -208,12 +226,14 @@ async function refreshMeetings() {
   }
 }
 
-async function openMeeting(id) {
+async function openMeeting(meeting) {
+  const { id } = meeting;
   if (state.status === 'running' || openingMeeting || id === state.sessionId) return;
   openingMeeting = true;
   updateMeetingButtons();
   try {
     await api('open', { id });
+    selectRoomMode(modeOf(meeting));
   } catch (err) {
     alert(err.message);
   } finally {
@@ -441,6 +461,10 @@ function setPersonState(who, text, working, title = text) {
 
 function renderChrome() {
   const { status, config, turn, speaking } = state;
+  const has = isCurrentRoom();
+  const chat = roomMode === 'chat';
+  const blocked = status === 'running' && !has;
+  const visibleStatus = has ? status : 'idle';
   let queuedFor = null;
   if (status === 'running') {
     for (let i = state.timeline.length - 1; i >= 0; i--) {
@@ -454,20 +478,23 @@ function renderChrome() {
   }
   const next = queuedFor || state.next;
   const pill = $('#statusPill');
-  pill.textContent = status === 'running' && speaking ? `${NAMES[speaking]} is working` : status;
-  pill.className = `pill ${status}`;
-
-  const has = Boolean(config);
-  $('#setup').classList.toggle('hidden', has);
-  $('#progress').classList.toggle('hidden', !has);
-  $('#pauseBtn').classList.toggle('hidden', status !== 'running');
-  $('#stopBtn').classList.toggle('hidden', status !== 'running');
-  $('#continueBtn').classList.toggle('hidden', !has || status === 'running');
+  pill.textContent = has && status === 'running' && speaking ? `${NAMES[speaking]} is working` : visibleStatus;
+  pill.className = `pill ${visibleStatus}`;
+  for (const button of document.querySelectorAll('[data-room-mode]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.roomMode === roomMode));
+  }
+  $('#setup').classList.toggle('hidden', has || chat || blocked);
+  $('#composer').classList.toggle('hidden', blocked);
+  $('#progress').classList.toggle('hidden', !has || chat);
+  $('#pauseBtn').classList.toggle('hidden', !has || status !== 'running');
+  $('#stopBtn').classList.toggle('hidden', !has || status !== 'running');
+  $('#continueBtn').classList.toggle('hidden', !has || chat || status === 'running');
   $('#newBtn').classList.toggle('hidden', !has || status === 'running');
-  $('#projectLabel').textContent = has ? `${config.project}  ·  ${config.goal || 'Open conversation'}` : '';
+  $('#newBtn').textContent = chat ? 'New chat' : 'New meeting';
+  $('#projectLabel').textContent = has && !chat ? `${config.project}  ·  ${config.goal || 'Open conversation'}` : '';
 
-  $('#liveSettings').classList.toggle('hidden', !has);
-  if (has) {
+  $('#liveSettings').classList.toggle('hidden', !has || chat);
+  if (has && !chat) {
     const roundTurn = turn - (config.roundStart || 0);
     const roundLen = config.maxTurns - (config.roundStart || 0);
     $('#turnLabel').textContent = `Turn ${turn}`;
@@ -483,10 +510,10 @@ function renderChrome() {
       : `They stop after turn ${config.maxTurns}. Press Continue for ${config.roundSize} more.`;
   }
   for (const who of ['claude', 'codex']) {
-    const role = has ? (config.lead === who ? 'Lead' : 'Collaborator') : '';
-    $(`#role-${who}`).textContent = queuedFor === who && speaking === who ? `${role} · Up next` : role;
+    const role = has && !chat ? (config.lead === who ? 'Lead' : 'Collaborator') : '';
+    $(`#role-${who}`).textContent = has && queuedFor === who && speaking === who ? [role, 'Up next'].filter(Boolean).join(' · ') : role;
     const card = $(`#person-${who}`);
-    const isSpeaking = status === 'running' && speaking === who;
+    const isSpeaking = has && status === 'running' && speaking === who;
     card.classList.toggle('speaking', isSpeaking);
     card.classList.toggle(`${who}-glow`, isSpeaking);
     if (isSpeaking) {
@@ -539,11 +566,18 @@ function renderAll() {
   turnFileSummary = null;
   const t = $('#timeline');
   t.innerHTML = '';
-  if (!state.timeline.length) {
+  const entries = isCurrentRoom() ? state.timeline : [];
+  if (state.status === 'running' && state.config && !isCurrentRoom()) {
+    const otherRoom = roomMode === 'chat' ? 'Build' : 'Chat';
+    t.append(el(`<div class="empty" id="emptyState"><h1>${otherRoom} is running</h1>
+      <p>Switch to ${otherRoom} to follow the conversation or wait for the current run to finish.</p></div>`));
+  } else if (!entries.length && roomMode === 'chat') {
+    t.append(el('<div class="empty" id="emptyState"><h1>Chat with Claude and Codex</h1><p>Send a message to start a conversation.</p></div>'));
+  } else if (!entries.length) {
     t.append(el(`<div class="empty" id="emptyState"><div class="empty-icon">◎</div><h1>Claude and ChatGPT, working together</h1>
       <p>Say hello in the box below to start chatting, or give them a goal on the left. You'll see every message, action and code change here as it happens.</p></div>`));
   }
-  for (const e of state.timeline) renderEntry(e, false);
+  for (const e of entries) renderEntry(e, false);
   if (state.status !== 'running') closeActivity();
   renderChrome();
   for (const who of PARTICIPANTS) renderUsage(who);
@@ -552,13 +586,29 @@ function renderAll() {
 
 // ---- wiring -----------------------------------------------------------------
 
+function selectRoomMode(mode) {
+  if (mode === roomMode) return;
+  roomMode = mode;
+  renderAll();
+  refreshMeetings();
+}
+
+for (const button of document.querySelectorAll('[data-room-mode]')) {
+  button.addEventListener('click', () => selectRoomMode(button.dataset.roomMode));
+}
+
 // Start a meeting from the setup panel's settings, with a goal and/or a chat message.
 async function startMeeting({ message, images } = {}) {
+  const first = $('#sayTo').value || undefined;
+  if (roomMode === 'chat') {
+    await api('start', { mode: 'chat', message, images, first });
+    return;
+  }
   const f = $('#setup');
   $('#setupError').textContent = '';
   await api('start', {
     project: f.project.value, goal: f.goal.value, message, images,
-    first: $('#sayTo').value || undefined, lead: f.lead.value,
+    first, lead: f.lead.value,
     maxTurns: Number(f.maxTurns.value), checkpoint: f.checkpoint.checked,
     autoExtend: f.autoExtend.checked, waitForUser: f.waitForUser.checked,
   });
@@ -619,7 +669,7 @@ $('#say').addEventListener('paste', async (e) => {
   }
   if (!files.length) return;
   if (!clipboard.getData('text/plain')) e.preventDefault();
-  if (readingImages || sendingMessage) return;
+  if (readingImages || sendingMessage || (state.status === 'running' && !isCurrentRoom())) return;
   if (files.some((file) => !['image/png', 'image/jpeg'].includes(file.type))) {
     showAttachmentError('Paste a PNG or JPEG image.');
     return;
@@ -664,7 +714,7 @@ $('#composer').addEventListener('submit', async (e) => {
   showAttachmentError();
   updateAttachmentPreviews();
   try {
-    if (!state.config) await startMeeting({ message: text, images });
+    if (!isCurrentRoom()) await startMeeting({ message: text, images });
     else await api('say', { text, images, to: $('#sayTo').value || undefined });
     input.value = '';
     pastedImages = [];
