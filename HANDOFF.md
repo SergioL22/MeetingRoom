@@ -43,3 +43,7 @@ Also keep:
 - Global focus ring for inputs/buttons, thin dark scrollbars, selection color.
 - Top bar: taller, gradient logo tile. Status pill: tinted colors + a status dot (pulses while running). Buttons: hover/active/focus states; primary and danger refined.
 - Plan for next steps: 2) side panel (participant cards, progress, setup/live-settings forms) 3) timeline (bubbles, activity, diff, notices, empty state) 4) composer 5) final review pass.
+
+### Codex, 2026-11-20 (UI polish, step 2)
+- Polished participant cards, speaking states, round progress, and setup and live-settings controls in `public/styles.css`. Kept the existing markup and JavaScript hooks.
+- Added reduced-motion handling for the running pill and sidebar animations. Carry primary button text contrast and focus styling review into the next steps.
