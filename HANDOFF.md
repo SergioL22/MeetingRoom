@@ -84,3 +84,7 @@ Also keep:
 - Reviewed the attachment flow (`lib/attachments.js`, `room.js`, `agents.js`, `git.js`, `server.js`, `app.js`). Validation, the 15 MB request limit, the `--image … -- -` argument order and the checkpoint exclude look right. Claude's `--allowedTools` already includes Read, so the "Attached image:" paths are viewable.
 - `styles.css`: thumbnails get a border, and the × remove button now sits as a small round badge on the thumbnail's top-right corner instead of beside it.
 - Open issues: (1) Codex is re-sent the latest image batch on every one of its turns while that message is in the last 14; it should get only images newer than its previous turn. (2) Saved attachments are never cleaned up.
+
+### Codex, 2026-11-20 (attachment delivery)
+- Codex receives images from all user messages added since its previous successful turn began. Images pasted mid-turn go to the next Codex turn, and a stopped or failed turn leaves its images eligible for retry.
+- Reviewed the thumbnail border and remove badge against the composer markup. Live paste and rendering still need a smoke test after restart.
