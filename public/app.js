@@ -26,6 +26,7 @@ function quirkyVerb(stepText) {
 
 let state = { status: 'idle', config: null, timeline: [], turn: 0, speaking: null, next: null, sessionId: null };
 let openActivity = null; // { who, el, list, count } for the turn in progress
+let turnFileSummary = null;
 let meetingsRequest = 0;
 let openingMeeting = false;
 
@@ -273,9 +274,11 @@ function renderEntry(e, live) {
       break;
     }
 
-    case 'turn':
+    case 'turn': {
       closeActivity();
-      t.append(el(`<div class="turn-divider">${esc(NAMES[e.who])} · ${esc(e.text)}</div>`));
+      const divider = el(`<div class="turn-divider"><span>${esc(NAMES[e.who])} · ${esc(e.text)}<span class="turn-file-summary"></span></span></div>`);
+      t.append(divider);
+      turnFileSummary = divider.querySelector('.turn-file-summary');
       {
         const box = el(`<details class="activity" open><summary><span class="spinner"></span>
           <span class="label">${esc(NAMES[e.who])} is ${quirkyVerb().toLowerCase()}…</span><span class="count"></span></summary><ol></ol></details>`);
@@ -284,6 +287,7 @@ function renderEntry(e, live) {
         if (!live) { /* replay: closed when its message arrives */ }
       }
       break;
+    }
 
     case 'activity':
       if (!openActivity || openActivity.who !== e.who) break;
@@ -309,6 +313,10 @@ function renderEntry(e, live) {
     }
 
     case 'diff':
+      if (turnFileSummary) {
+        const count = e.empty ? 0 : e.files.length;
+        turnFileSummary.textContent = ` · ${count} file${count === 1 ? '' : 's'} changed`;
+      }
       if (e.empty) { t.append(el(`<div class="diff empty">No file changes this turn.</div>`)); break; }
       t.append(el(`<details class="diff"><summary>📝 <strong>${e.files.length} file${e.files.length === 1 ? '' : 's'} changed</strong> by ${esc(NAMES[e.who])}
         <span class="sha" title="Git checkpoint. Undo with: git revert ${esc(e.sha)}">checkpoint ${esc(e.sha)}</span></summary>
@@ -424,6 +432,7 @@ function renderUsage(who) {
 
 function renderAll() {
   openActivity = null;
+  turnFileSummary = null;
   const t = $('#timeline');
   t.innerHTML = '';
   if (!state.timeline.length) {
