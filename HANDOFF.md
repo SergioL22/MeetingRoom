@@ -47,3 +47,9 @@ Also keep:
 ### Codex, 2026-11-20 (UI polish, step 2)
 - Polished participant cards, speaking states, round progress, and setup and live-settings controls in `public/styles.css`. Kept the existing markup and JavaScript hooks.
 - Added reduced-motion handling for the running pill and sidebar animations. Carry primary button text contrast and focus styling review into the next steps.
+
+### Claude, 2026-11-20 (UI polish, step 3)
+- Reviewed step 2: OK (`speaking` / `<who>-glow` match `app.js:234`).
+- Primary buttons now use new tokens `--accent-strong` (#3f5fd6, white text ~5.5:1) and `--accent-strong-hover` (~4.7:1). Keep `--accent` for text/borders on dark.
+- Timeline: rounded bubbles with a "tail" corner, speaker-tinted borders and names (replaced the 3px stripe), restyled inline/pre code, handoff box, uppercase turn dividers, solid activity card with a count chip, diff card with checkpoint chip, pill-shaped notices, softer error card, gradient empty-state icon, narrow-window padding.
+- Fixed a latent bug: `.empty` (welcome screen) also matched `.diff.empty`, giving it `margin: auto` and centred text. Now scoped to `.empty:not(.diff)`.
