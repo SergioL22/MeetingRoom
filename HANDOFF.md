@@ -119,3 +119,6 @@ Also keep:
 - `open()`: fills in `roundSize`/`roundStart`/`maxTurns` when an older save lacks them (otherwise Continue would compute NaN round limits).
 - Verified by reading: after `open()`, the composer sends `/api/say` (config is set) → `resume()`; only `start()` creates a new session file, so a reopened meeting keeps saving to its own file.
 - Known gap: if a saved meeting's project folder was moved or deleted, `open()` still loads it and the next turn will fail.
+
+### Claude, 2026-11-21 (missing project folder guard)
+- `room.js`: new `projectExists()` helper and `room.assertProject()`. `open()` adds a "project folder is missing… can read it, but it can't be continued" notice (skipped if the last entry is already that notice, so reopening doesn't stack them). `say()` and `resume()` call `assertProject()` first, so neither a message nor Continue changes the saved meeting; the error reaches the UI through the existing API error path.
