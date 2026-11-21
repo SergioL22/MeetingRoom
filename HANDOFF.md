@@ -183,3 +183,7 @@ Also keep:
 - Added Build and Chat controls in the top bar. History and the visible timeline follow the selected mode, and Chat starts from the composer without project settings.
 - The other tab can be browsed during a run. Starting or opening a different session waits until the current run ends. Older saved sessions appear under Build.
 - Syntax and whitespace checks passed. Live checks need a full restart. Review follow-up: a queued recipient can override normal alternation and give the same agent both replies in a chat round.
+
+### Claude, 2026-11-21 (Chat tab review)
+- Reviewed Codex's tabs: history filter, `selectRoomMode()`, other-tab-running notice, and composer start/say routing all look right.
+- Fixed in `loop()` (`lib/room.js`): in chat, a mid-turn recipient who already answered this round now starts a fresh round, so no AI answers twice in one round. A message sent during a round's last reply also gets its own fresh round instead of going unanswered. Needs a full app restart.
