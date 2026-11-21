@@ -1,7 +1,10 @@
 // Meeting Room desktop app: starts the room's server on a free port and shows
 // it in its own window. Closing the window shuts everything down.
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BrowserWindow, dialog, shell, nativeTheme } = require('electron');
 const path = require('path');
+const { buildMenu } = require('./menu');
+
+nativeTheme.themeSource = 'dark'; // dark menus and dialogs where Windows supports it
 
 // Apps opened from a shortcut don't always get the same PATH as a terminal.
 // Make sure the folder where npm installs `claude` and `codex` is on it.
@@ -44,7 +47,9 @@ async function open() {
     icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
-  win.removeMenu();
+  win.setMenu(buildMenu(win, serverHandle.room));
+  // The page sets its own <title>; keep the window title simple.
+  win.on('page-title-updated', (e) => e.preventDefault());
 
   // Stay on the room; anything else opens in the normal browser.
   win.webContents.on('will-navigate', (e, url) => {
