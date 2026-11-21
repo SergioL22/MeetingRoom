@@ -8,19 +8,42 @@ let openActivity = null; // { who, el, list, count } for the turn in progress
 
 // ---- API -------------------------------------------------------------------
 
+const OFFLINE = 'The Meeting Room isn\'t running anymore (its window or terminal was closed). Open it again from the "Meeting Room" shortcut on your Desktop or Start menu.';
+
 async function api(path, body) {
-  const res = await fetch(`/api/${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Room-Token': TOKEN },
-    body: JSON.stringify(body || {}),
-  });
+  let res;
+  try {
+    res = await fetch(`/api/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Room-Token': TOKEN },
+      body: JSON.stringify(body || {}),
+    });
+  } catch {
+    setOffline(true);
+    throw new Error(OFFLINE);
+  }
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
   return json;
 }
 
+// A banner across the top when the room's server can't be reached.
+function setOffline(off) {
+  let bar = document.querySelector('#offlineBar');
+  if (off && !bar) {
+    bar = document.createElement('div');
+    bar.id = 'offlineBar';
+    bar.className = 'offline-bar';
+    bar.textContent = OFFLINE;
+    document.body.prepend(bar);
+  } else if (!off && bar) bar.remove();
+}
+
 function connect() {
   const es = new EventSource(`/api/events?token=${encodeURIComponent(TOKEN)}`);
+  // EventSource retries by itself; show the banner while it can't connect.
+  es.onerror = () => setOffline(true);
+  es.onopen = () => setOffline(false);
   es.onmessage = (e) => {
     const ev = JSON.parse(e.data);
     if (ev.type === 'snapshot') { state = ev.state; renderAll(); }

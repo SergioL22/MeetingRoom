@@ -27,6 +27,10 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 .hidden { display: none !important; }
 
+.offline-bar {
+  background: #b42318; color: #fff; padding: 8px 18px; font-size: 13px; font-weight: 600; text-align: center;
+}
+
 /* ---- top bar ---- */
 .topbar {
   display: flex; align-items: center; gap: 16px;
