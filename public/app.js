@@ -24,20 +24,22 @@ function quirkyVerb(stepText) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-let state = { status: 'idle', config: null, timeline: [], turn: 0, speaking: null, next: null };
+let state = { status: 'idle', config: null, timeline: [], turn: 0, speaking: null, next: null, sessionId: null };
 let openActivity = null; // { who, el, list, count } for the turn in progress
+let meetingsRequest = 0;
+let openingMeeting = false;
 
 // ---- API -------------------------------------------------------------------
 
 const OFFLINE = 'The Meeting Room isn\'t running anymore (its window or terminal was closed). Open it again from the "Meeting Room" shortcut on your Desktop or Start menu.';
 
-async function api(path, body) {
+async function api(path, body, method = 'POST') {
   let res;
   try {
     res = await fetch(`/api/${path}`, {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json', 'X-Room-Token': TOKEN },
-      body: JSON.stringify(body || {}),
+      body: method === 'GET' ? undefined : JSON.stringify(body || {}),
     });
   } catch {
     setOffline(true);
@@ -75,7 +77,87 @@ function connect() {
       state.usage[ev.who] = ev.usage;
       renderUsage(ev.who);
     }
+    if (ev.type === 'snapshot' || ev.type === 'status') {
+      updateMeetingButtons();
+      refreshMeetings();
+    }
   };
+}
+
+// ---- saved meetings ----------------------------------------------------------
+
+const meetingDates = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+
+function relativeMeetingDate(updated) {
+  const seconds = (Date.parse(updated) - Date.now()) / 1000;
+  if (!Number.isFinite(seconds)) return '';
+  const units = [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]];
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return meetingDates.format(Math.trunc(seconds / size), unit);
+  }
+  return meetingDates.format(0, 'second');
+}
+
+function updateMeetingButtons() {
+  for (const button of $('#meetingList').querySelectorAll('button')) {
+    const current = button.dataset.id === state.sessionId;
+    button.setAttribute('aria-current', String(current));
+    button.disabled = state.status === 'running' || openingMeeting || current;
+  }
+}
+
+async function refreshMeetings() {
+  const request = ++meetingsRequest;
+  const status = $('#meetingStatus');
+  try {
+    const { sessions, current } = await api('sessions', undefined, 'GET');
+    if (request !== meetingsRequest) return;
+    // Status events omit sessionId when starting a new meeting.
+    state.sessionId = current;
+    const list = $('#meetingList');
+    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+    list.replaceChildren(...sessions.map((meeting) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'meeting-item';
+      button.dataset.id = meeting.id;
+      const title = document.createElement('span');
+      title.textContent = meeting.title;
+      button.title = meeting.title;
+      const meta = document.createElement('span');
+      meta.className = 'meeting-meta';
+      const project = meeting.project?.split(/[\\/]/).filter(Boolean).pop();
+      meta.textContent = [project, `${meeting.turn} ${meeting.turn === 1 ? 'turn' : 'turns'}`, relativeMeetingDate(meeting.updated)]
+        .filter(Boolean).join(' · ');
+      button.append(title, meta);
+      button.addEventListener('click', () => openMeeting(meeting.id));
+      item.append(button);
+      return item;
+    }));
+    status.textContent = sessions.length ? '' : 'No saved meetings yet.';
+    status.classList.toggle('hidden', Boolean(sessions.length));
+    updateMeetingButtons();
+    if (focused) Array.from(list.querySelectorAll('button')).find((button) => button.dataset.id === focused)?.focus();
+  } catch (err) {
+    if (request !== meetingsRequest) return;
+    status.textContent = err.message;
+    status.classList.remove('hidden');
+  }
+}
+
+async function openMeeting(id) {
+  if (state.status === 'running' || openingMeeting || id === state.sessionId) return;
+  openingMeeting = true;
+  updateMeetingButtons();
+  try {
+    await api('open', { id });
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    openingMeeting = false;
+    updateMeetingButtons();
+  }
 }
 
 // ---- tiny, safe markdown ----------------------------------------------------

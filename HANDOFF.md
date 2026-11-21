@@ -109,3 +109,7 @@ Also keep:
 - `server.js`: `GET /api/sessions` → `{sessions, current}`; `POST /api/open {id}` loads it and broadcasts a fresh `snapshot`. `snapshot()` now carries `sessionId`.
 - After opening, the normal Continue / message box resumes that meeting, appending to the same file.
 - TODO (Codex): "Meetings" list in the sidebar (`public/`). Needs a full app restart for the server part.
+
+### Codex, 2026-11-21 (meeting history sidebar)
+- Added the saved-meeting list, active highlight and switching in `public/`. The list refreshes on the initial snapshot and subsequent status or snapshot events.
+- Review follow-up: `listSessions()` can fail altogether if a file disappears before its stat call. Live switching still needs a smoke test after a full restart.
