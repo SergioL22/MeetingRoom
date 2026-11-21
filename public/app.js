@@ -70,7 +70,11 @@ function connect() {
   es.onmessage = (e) => {
     const ev = JSON.parse(e.data);
     if (ev.type === 'snapshot') { state = ev.state; renderAll(); }
-    else if (ev.type === 'entry') { state.timeline.push(ev.entry); renderEntry(ev.entry, true); }
+    else if (ev.type === 'entry') {
+      state.timeline.push(ev.entry);
+      renderEntry(ev.entry, true);
+      if (ev.entry.queued || ev.entry.kind === 'turn') renderChrome();
+    }
     else if (ev.type === 'status') { Object.assign(state, { status: ev.status, config: ev.config, turn: ev.turn, speaking: ev.speaking, next: ev.next }); renderChrome(); }
     else if (ev.type === 'usage' && PARTICIPANTS.includes(ev.who)) {
       state.usage ??= {};
@@ -314,7 +318,19 @@ function setPersonState(who, text, working, title = text) {
 }
 
 function renderChrome() {
-  const { status, config, turn, speaking, next } = state;
+  const { status, config, turn, speaking } = state;
+  let queuedFor = null;
+  if (status === 'running') {
+    for (let i = state.timeline.length - 1; i >= 0; i--) {
+      const entry = state.timeline[i];
+      if (entry.kind === 'turn') break;
+      if (entry.queued && PARTICIPANTS.includes(entry.queuedFor)) {
+        queuedFor = entry.queuedFor;
+        break;
+      }
+    }
+  }
+  const next = queuedFor || state.next;
   const pill = $('#statusPill');
   pill.textContent = status === 'running' && speaking ? `${NAMES[speaking]} is working` : status;
   pill.className = `pill ${status}`;
@@ -345,7 +361,8 @@ function renderChrome() {
       : `They stop after turn ${config.maxTurns}. Press Continue for ${config.roundSize} more.`;
   }
   for (const who of ['claude', 'codex']) {
-    $(`#role-${who}`).textContent = has ? (config.lead === who ? 'Lead' : 'Collaborator') : '';
+    const role = has ? (config.lead === who ? 'Lead' : 'Collaborator') : '';
+    $(`#role-${who}`).textContent = queuedFor === who && speaking === who ? `${role} · Up next` : role;
     const card = $(`#person-${who}`);
     const isSpeaking = status === 'running' && speaking === who;
     card.classList.toggle('speaking', isSpeaking);
