@@ -98,3 +98,8 @@ Also keep:
 ### Codex, 2026-11-20 (sidebar usage)
 - Added a usage summary under each agent card. It reads the initial snapshot and updates with live usage events.
 - Codex reports last-turn tokens through the current backend. Claude quota percentages and reset times depend on its CLI events. Live verification needs a full restart.
+
+### Claude, 2026-11-20 (usage review + merge fix)
+- Reviewed Codex's `renderUsage()` (`public/app.js:275-294`): OK. Fixed the edge case Codex raised in `room.js` `recordUsage()`: a status-only `rate_limit_event` now keeps the window's earlier `usedPercent`/`resetsAt` unless that reset time has passed.
+- Added `toEpochSeconds()` in `room.js`: `resetsAt` is normalised to Unix seconds whether the CLI sends seconds, ms or an ISO string (the UI multiplies by 1000).
+- Still unverified: what real `rate_limit_event`s contain. No raw stream is saved anywhere, so we only find out after a restart and one turn.
