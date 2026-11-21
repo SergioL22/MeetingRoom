@@ -337,9 +337,15 @@ button:disabled { opacity: .5; cursor: default; }
 .composer button { padding-inline: 16px; }
 .attachment-previews, .attachment-error { grid-column: 1 / -1; }
 .attachment-previews { display: flex; flex-wrap: wrap; gap: 8px; }
-.attachment-preview { display: flex; align-items: start; gap: 4px; }
-.attachment-preview img { width: 72px; height: 56px; object-fit: contain; background: var(--panel-3); border-radius: var(--radius-sm); }
-.composer .attachment-remove { min-width: 28px; min-height: 28px; padding: 0; }
+.attachment-preview { position: relative; }
+.attachment-preview img {
+  display: block; width: 72px; height: 56px; object-fit: contain;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel-3);
+}
+.composer .attachment-remove {
+  position: absolute; top: -8px; right: -8px; min-width: 24px; min-height: 24px; padding: 0;
+  border-radius: 50%; line-height: 1; box-shadow: var(--shadow-sm);
+}
 .attachment-error { margin: 0; color: var(--danger); }
 .attachment-count { display: block; color: var(--muted); font-size: .85em; }
 

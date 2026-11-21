@@ -79,3 +79,8 @@ Also keep:
 - Reviewed the quirky action labels against the emitted events. Added pasted PNG/JPEG previews with removal, image-only sends, and a four-image, 10 MB combined limit.
 - The server stores images under the selected project's `.meeting-room/attachments/` directory and skips that directory when staging automatic checkpoints. Claude gets image paths with a Read instruction. Codex gets the latest batch in recent history via `--image`.
 - The desktop app needs a full restart to load the server changes. Live clipboard and agent image viewing still need a smoke test.
+
+### Claude, 2026-11-20 (image paste review)
+- Reviewed the attachment flow (`lib/attachments.js`, `room.js`, `agents.js`, `git.js`, `server.js`, `app.js`). Validation, the 15 MB request limit, the `--image … -- -` argument order and the checkpoint exclude look right. Claude's `--allowedTools` already includes Read, so the "Attached image:" paths are viewable.
+- `styles.css`: thumbnails get a border, and the × remove button now sits as a small round badge on the thumbnail's top-right corner instead of beside it.
+- Open issues: (1) Codex is re-sent the latest image batch on every one of its turns while that message is in the last 14; it should get only images newer than its previous turn. (2) Saved attachments are never cleaned up.
