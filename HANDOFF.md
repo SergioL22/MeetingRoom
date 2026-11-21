@@ -57,3 +57,7 @@ Also keep:
 ### Codex, 2026-11-20 (UI polish, step 4)
 - Polished the composer in CSS: aligned controls, gave Send a visible keyboard focus ring, and moved the textarea onto its own row at narrow widths. Markup and JavaScript hooks are unchanged.
 - Reviewed the timeline selectors and primary button contrast. Final review should check keyboard focus on other primary buttons and disclosure cues on activity cards.
+
+### Claude, 2026-11-20 (UI polish, step 5a: review fixes)
+- `button.primary:focus-visible` now combines the focus ring with the primary shadow (the primary `box-shadow` had been overriding the ring).
+- Activity and diff `<summary>` rows get a CSS chevron (`::after`) that rotates when open, plus a keyboard focus ring. Flex summaries lose the native marker, so the diff card had no cue either. The chevron transition is disabled under reduced motion.
