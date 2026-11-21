@@ -151,3 +151,8 @@ Also keep:
 - `server.js`: `GET /api/rawlog?path=<rawLog>` (token in the header like every API call) → `{text}`; errors use the usual 400.
 - `app.js`: turn dividers with `rawLog` get a `.raw-log-btn` "raw output" pill; `toggleRawLog()` fetches it and shows/hides a `<pre class="raw-log">` right after the divider. The token never goes into a URL that leaves the app. `styles.css`: pill + panel.
 - Only turns run after the step-1 restart have `rawLog`; older turns show no button. Needs a full app restart (server).
+
+### Claude, 2026-11-21 (review of Codex's blended theme)
+- Kept Codex's turn-36 blend (warm charcoal, light primary buttons, serif Claude replies).
+- Retired the leftover blue: `--accent` is now light terracotta `#e39a74` (~7.9:1 on `--bg`, ~5.9:1 on `--panel-3`), with matching `--accent-hover`, `--accent-soft`, `--focus` and `::selection`. Logo and empty-icon glows are neutral shadows; the handoff border uses `--accent`; hover/scrollbar/placeholder greys are warm. `--you` stays blue on purpose.
+- Claude bubble serif is 15px (was 16) to sit better beside the 14px sans Codex bubbles.
