@@ -6,6 +6,7 @@
   /* minimal pass: hairline, translucent lines so every surface blends into the one beneath it */
   --line: #ffffff12;
   --line-strong: #ffffff24;
+  --field-line: #ffffff66;
   --text: #efede8;
   --muted: #aaa9a2;
   --accent: #e39a74;       /* light terracotta: text/borders/focus on dark */
@@ -216,7 +217,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 .setup label { display: block; min-width: 0; font-size: 12px; color: var(--muted); margin-bottom: 11px; }
 .setup input:not([type="checkbox"]), .setup textarea, .setup select, .live-settings input[type="number"] {
-  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--field-line);
   background: var(--bg); color: var(--text);
 }
 .setup input:not([type="checkbox"]), .setup textarea, .setup select {
@@ -257,7 +258,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   border-color: transparent; background: var(--panel-2);
   box-shadow: inset 2px 0 0 var(--accent);
 }
-.meeting-item[aria-current="true"]:focus-visible { box-shadow: var(--focus); }
+.meeting-item[aria-current="true"]:focus-visible { box-shadow: inset 2px 0 0 var(--accent), var(--focus); }
 .meeting-item > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meeting-meta { color: var(--muted); font-size: 12px; }
 .meeting-row { position: relative; min-width: 0; }
@@ -294,21 +295,18 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .entry .who time { color: var(--muted); font-weight: 400; font-size: 11px; margin-left: 8px; font-variant-numeric: tabular-nums; }
 
 .bubble {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);
-  border-top-left-radius: 6px; padding: 12px 16px; overflow-wrap: anywhere; box-shadow: var(--shadow-sm);
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 16px; overflow-wrap: anywhere;
 }
 .entry.claude .bubble {
-  background: color-mix(in srgb, var(--claude) 6%, var(--panel));
-  border-color: color-mix(in srgb, var(--claude) 28%, var(--line));
   font: 15px/1.6 Georgia, "Times New Roman", serif;
 }
-.entry.codex .bubble { border-color: color-mix(in srgb, var(--codex) 28%, var(--line)); }
 .entry.claude .who { color: color-mix(in srgb, var(--claude) 55%, var(--text)); }
 .entry.codex .who { color: color-mix(in srgb, var(--codex) 55%, var(--text)); }
 .entry.user { align-self: flex-end; flex-direction: row-reverse; max-width: 720px; }
 .entry.user .who { text-align: right; }
 .entry.user .who time { margin: 0 0 0 8px; } /* time follows "You" in the markup, so the gap goes on its left */
-.entry.user .bubble { background: var(--panel-3); border-color: var(--line-strong); border-radius: var(--radius-lg); border-top-right-radius: 6px; }
+.entry.user .bubble { background: var(--panel-2); }
 .bubble p { margin: 0 0 8px; }
 .bubble p:last-child, .bubble ul:last-child, .bubble pre:last-child { margin-bottom: 0; }
 .bubble code {
@@ -326,11 +324,11 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .handoff b { color: var(--accent-hover); }
 
 .turn-divider {
-  align-self: center; font-size: 11px; font-weight: 600; color: var(--muted);
-  text-transform: uppercase; letter-spacing: .06em;
+  align-self: center; font-size: 12px; color: var(--muted); text-align: center;
   display: flex; align-items: center; gap: 12px; width: 100%; max-width: 900px; margin-top: 8px;
 }
 .turn-divider::before, .turn-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.turn-divider > span { min-width: 0; overflow-wrap: anywhere; }
 .raw-log-btn {
   margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px;
   background: transparent; color: var(--muted); font: inherit; letter-spacing: inherit; cursor: pointer;
@@ -345,7 +343,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* activity: what the agent is doing during its turn */
 .activity {
   margin-left: 42px; max-width: 858px; width: calc(100% - 42px);
-  border: 1px solid var(--line); border-radius: var(--radius); background: #ffffff05;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
   padding: 8px 12px; font-size: 12.5px; color: var(--muted);
 }
 .activity summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; border-radius: 6px; }
@@ -368,7 +366,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .diff summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 .activity ol { margin: 8px 0 2px; padding-left: 22px; display: grid; gap: 3px; }
 .activity li { overflow-wrap: anywhere; }
-.activity li::marker { color: #5b6377; }
+.activity li::marker { color: var(--muted); }
 .activity .live { color: var(--text); }
 .spinner {
   width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--accent); border-top-color: transparent;
@@ -380,7 +378,6 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .diff {
   margin-left: 42px; max-width: 858px; width: calc(100% - 42px);
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 .diff summary { cursor: pointer; padding: 10px 14px; display: flex; gap: 10px; align-items: center; font-size: 13px; transition: background .15s var(--ease); }
 .diff summary:hover { background: var(--panel-2); }
@@ -395,7 +392,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .diff .del { background: var(--del); color: var(--del-text); }
 .diff .hunk { color: var(--accent); }
 .diff .meta { color: var(--muted); }
-.diff.empty { color: var(--muted); padding: 8px 14px; font-size: 12.5px; border-style: dashed; background: transparent; box-shadow: none; }
+.diff.empty { color: var(--muted); padding: 8px 14px; font-size: 12.5px; background: transparent; }
 
 .notice {
   align-self: center; color: var(--muted); font-size: 12px; text-align: center; max-width: 700px;
@@ -419,10 +416,10 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .composer textarea, .composer select, .composer button { min-height: 40px; }
 .composer textarea {
   min-width: 0; resize: vertical; max-height: 160px; padding: 9px 14px;
-  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel);
+  border: 1px solid var(--field-line); border-radius: var(--radius); background: var(--panel);
 }
 .composer select {
-  min-width: 0; padding: 8px 10px; border: 1px solid var(--line-strong);
+  min-width: 0; padding: 8px 10px; border: 1px solid var(--field-line);
   border-radius: var(--radius-sm); background: var(--panel);
 }
 .composer button { padding-inline: 16px; }
