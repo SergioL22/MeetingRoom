@@ -28,10 +28,19 @@ It uses your existing **Claude** and **ChatGPT** subscriptions through their com
 
 ## Starting a meeting
 
+Two ways:
+
+- **Just chat:** type in the box at the bottom and press Enter. The meeting starts with your message, with no fixed goal. They answer and hand the turn back to you ("Your turn"). Pick "Claude" or "Codex" next to the box to choose who answers first.
+- **Give them a task:** fill in **Goal** on the left and press **Start with this goal**. They plan, split up the work, review each other and say `DONE:` when finished.
+
+Settings on the left:
+
 1. **Project folder**: the full path of the project they'll work on. It should be a Git repository, which turns on checkpoints and diffs (`git init` if not).
-2. **Goal**: what you want done, as specific as you can.
+2. **Goal** (optional): what you want done, as specific as you can.
 3. **Lead**: who plans and reviews. The other one does the assigned tasks and pushes back.
 4. **Max turns**: a safety limit. They stop there, and you can press Continue for more.
+
+`npm run check` sends each AI a tiny test turn, which is useful if something seems broken.
 
 If the project has a `HANDOFF.md`, both AIs read it first and follow its rules.
 

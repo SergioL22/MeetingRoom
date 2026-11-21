@@ -61,8 +61,8 @@
         <label>Project folder
           <input name="project" required spellcheck="false" value="C:\Users\sergi\OneDrive\Desktop\Python\Projects\OneBox" />
         </label>
-        <label>Goal
-          <textarea name="goal" rows="5" required placeholder="e.g. Block remote images in emails by default, with a 'Load images' button per message."></textarea>
+        <label>Goal <span class="optional">(optional)</span>
+          <textarea name="goal" rows="4" placeholder="A task for them to work on, e.g. Block remote images in emails by default, with a 'Load images' button per message. Leave empty to just chat."></textarea>
         </label>
         <div class="row">
           <label>Lead
@@ -77,7 +77,8 @@
         </div>
         <label class="check"><input type="checkbox" name="checkpoint" checked /> Save a Git checkpoint after every turn</label>
         <p class="error" id="setupError"></p>
-        <button class="primary big" type="submit">Start meeting</button>
+        <button class="primary big" type="submit">Start with this goal</button>
+        <p class="hint">Or just type a message in the box at the bottom. That starts the meeting too.</p>
         <div class="tools" id="tools">Checking tools…</div>
       </form>
     </aside>
@@ -87,7 +88,7 @@
         <div class="empty" id="emptyState">
           <div class="empty-icon">◎</div>
           <h1>Claude and ChatGPT, working together</h1>
-          <p>Pick a project folder and a goal on the left. You'll see every message, action and code change here as it happens. Jump in with the box below anytime.</p>
+          <p>Say hello in the box below to start chatting, or give them a goal on the left. You'll see every message, action and code change here as it happens.</p>
         </div>
       </div>
       <form class="composer" id="composer">

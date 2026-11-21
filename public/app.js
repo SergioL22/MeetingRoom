@@ -105,7 +105,7 @@ function renderEntry(e, live) {
   switch (e.kind) {
     case 'user':
       t.append(el(`<div class="entry user"><div class="avatar small you">You</div><div class="body">
-        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${markdown(e.text)}</div></div></div>`));
+        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}</div></div></div>`));
       break;
 
     case 'turn':
@@ -186,7 +186,7 @@ function renderChrome() {
   $('#stopBtn').classList.toggle('hidden', status !== 'running');
   $('#continueBtn').classList.toggle('hidden', !has || status === 'running');
   $('#newBtn').classList.toggle('hidden', !has || status === 'running');
-  $('#projectLabel').textContent = has ? `${config.project}  ·  ${config.goal}` : '';
+  $('#projectLabel').textContent = has ? `${config.project}  ·  ${config.goal || 'Open conversation'}` : '';
 
   if (has) {
     $('#turnLabel').textContent = `Turn ${turn}`;
@@ -214,7 +214,7 @@ function renderAll() {
   t.innerHTML = '';
   if (!state.timeline.length) {
     t.append(el(`<div class="empty" id="emptyState"><div class="empty-icon">◎</div><h1>Claude and ChatGPT, working together</h1>
-      <p>Pick a project folder and a goal on the left. You'll see every message, action and code change here as it happens. Jump in with the box below anytime.</p></div>`));
+      <p>Say hello in the box below to start chatting, or give them a goal on the left. You'll see every message, action and code change here as it happens.</p></div>`));
   }
   for (const e of state.timeline) renderEntry(e, false);
   if (state.status !== 'running') closeActivity();
@@ -224,28 +224,35 @@ function renderAll() {
 
 // ---- wiring -----------------------------------------------------------------
 
+// Start a meeting from the setup panel's settings, with a goal and/or a chat message.
+async function startMeeting({ message } = {}) {
+  const f = $('#setup');
+  $('#setupError').textContent = '';
+  await api('start', {
+    project: f.project.value, goal: f.goal.value, message,
+    first: $('#sayTo').value || undefined, lead: f.lead.value,
+    maxTurns: Number(f.maxTurns.value), checkpoint: f.checkpoint.checked,
+  });
+  try { localStorage.setItem('mr.project', f.project.value); } catch { /* optional */ }
+}
+
 $('#setup').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = e.target;
-  $('#setupError').textContent = '';
-  try {
-    await api('start', {
-      project: f.project.value, goal: f.goal.value, lead: f.lead.value,
-      maxTurns: Number(f.maxTurns.value), checkpoint: f.checkpoint.checked,
-    });
-    try { localStorage.setItem('mr.project', f.project.value); } catch { /* optional */ }
-  } catch (err) { $('#setupError').textContent = err.message; }
+  if (!e.target.goal.value.trim()) { $('#setupError').textContent = 'Type a goal, or just send a message in the box at the bottom.'; return; }
+  try { await startMeeting(); } catch (err) { $('#setupError').textContent = err.message; }
 });
 
 $('#composer').addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = $('#say').value.trim();
   if (!text) return;
-  if (!state.config) { // no meeting yet: use it as the goal
-    $('#setup').goal.value = text; $('#say').value = ''; $('#setup').goal.focus(); return;
+  try {
+    if (!state.config) await startMeeting({ message: text }); // no meeting yet: chatting starts one
+    else await api('say', { text, to: $('#sayTo').value || undefined });
+    $('#say').value = ''; autosize();
+  } catch (err) {
+    if (!state.config) $('#setupError').textContent = err.message; else alert(err.message);
   }
-  try { await api('say', { text, to: $('#sayTo').value || undefined }); $('#say').value = ''; autosize(); }
-  catch (err) { alert(err.message); }
 });
 $('#say').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#composer').requestSubmit(); }
