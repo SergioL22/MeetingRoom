@@ -108,6 +108,29 @@ button.danger { color: var(--danger); border-color: #5c2a2a; }
 button.danger:hover { background: #3a1414; border-color: var(--danger); }
 button.big { width: 100%; padding: 11px; font-weight: 600; border-radius: 10px; }
 button:disabled { opacity: .5; cursor: default; }
+button.danger-solid { background: #c2412d; border-color: #c2412d; color: #fff; font-weight: 600; }
+button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* white text ~5.1:1 rest, ~6.6:1 hover */
+
+/* ---- in-app confirm dialog (replaces the native confirm()) ---- */
+.confirm-dialog {
+  width: min(440px, calc(100vw - 32px)); padding: 0; margin: auto;
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px #00000080, 0 2px 6px #0000004d;
+}
+.confirm-dialog::backdrop { background: #0b0b0ab3; backdrop-filter: blur(2px); }
+.confirm-dialog[open] { animation: dialog-in .16s var(--ease); }
+.confirm-dialog form { padding: 22px 22px 18px; }
+.confirm-dialog h2 { margin: 0 0 8px; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.confirm-dialog p { margin: 0 0 8px; color: var(--muted); overflow-wrap: anywhere; }
+.confirm-dialog .confirm-detail {
+  color: var(--accent); background: var(--accent-soft);
+  padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px;
+}
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.confirm-actions button { min-width: 84px; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .confirm-dialog[open] { animation: none; } }
 
 /* ---- layout ---- */
 .layout { flex: 1; display: flex; min-height: 0; }

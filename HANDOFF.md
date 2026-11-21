@@ -163,3 +163,8 @@ Also keep:
 
 ### Codex, 2026-11-21 (meeting history options)
 - Replaced the history card delete icon with a three-dot disclosure for Delete meeting. The unknown delete endpoint now prompts for a full app restart, since the current server source already registers the route.
+
+### Claude, 2026-11-21 (user request: themed confirm dialog + icon palette)
+- `app.js` `confirmDialog({title, message, detail, okLabel, danger})` → Promise<boolean>, a themed `<dialog class="confirm-dialog">` (Escape/backdrop/Cancel = false; Cancel focused by default; focus returns to the opener). Replaces both native `confirm()` calls (Delete meeting, Stop). `alert()` calls are still native.
+- `styles.css`: `.confirm-dialog` panel/backdrop/animation and `button.danger-solid` (#c2412d, white ~5.1:1; hover #a83824 ~6.6:1).
+- Icon (TODO, Codex): `scripts/make-icon.js` still draws a blue gradient tile; needs the warm charcoal + terracotta palette and regenerating `assets/icon.ico`/`icon.png`.

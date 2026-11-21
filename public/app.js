@@ -222,10 +222,47 @@ async function openMeeting(id) {
   }
 }
 
+// In-app confirm box (replaces the native Windows confirm() so it matches the theme).
+// Resolves true for OK, false for Cancel / Escape / clicking the backdrop.
+function confirmDialog({ title, message, detail = '', okLabel = 'OK', danger = false }) {
+  return new Promise((resolve) => {
+    const returnFocus = document.activeElement;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'confirm-dialog';
+    dlg.setAttribute('aria-labelledby', 'confirmTitle');
+    dlg.setAttribute('aria-describedby', 'confirmMessage');
+    dlg.innerHTML = `<form method="dialog">
+      <h2 id="confirmTitle">${esc(title)}</h2>
+      <p id="confirmMessage">${esc(message)}</p>
+      ${detail ? `<p class="confirm-detail">${esc(detail)}</p>` : ''}
+      <div class="confirm-actions">
+        <button value="cancel" type="submit">Cancel</button>
+        <button value="ok" type="submit" class="${danger ? 'danger-solid' : 'primary'}">${esc(okLabel)}</button>
+      </div>
+    </form>`;
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close('cancel'); }); // backdrop
+    dlg.addEventListener('close', () => {
+      const ok = dlg.returnValue === 'ok';
+      dlg.remove();
+      if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
+      resolve(ok);
+    });
+    document.body.append(dlg);
+    dlg.showModal();
+    dlg.querySelector('button[value="cancel"]').focus(); // safe default for destructive actions
+  });
+}
+
 async function deleteMeeting(meeting) {
   const current = meeting.id === state.sessionId;
-  const warning = current ? '\n\nThis is the open meeting, so the room will be cleared.' : '';
-  if (!confirm(`Delete "${meeting.title}" from Meeting History? This can't be undone.${warning}`)) return;
+  const ok = await confirmDialog({
+    title: 'Delete meeting?',
+    message: `"${meeting.title}" will be removed from Meeting History. This can't be undone.`,
+    detail: current ? 'This is the open meeting, so the room will be cleared.' : '',
+    okLabel: 'Delete',
+    danger: true,
+  });
+  if (!ok) return;
   try {
     await api('delete', { id: meeting.id });
   } catch (err) {
@@ -653,7 +690,15 @@ $('#liveAuto').addEventListener('change', (e) => saveSetting({ autoExtend: e.tar
 $('#liveWait').addEventListener('change', (e) => saveSetting({ waitForUser: e.target.checked }));
 
 $('#pauseBtn').addEventListener('click', () => api('pause').catch((e) => alert(e.message)));
-$('#stopBtn').addEventListener('click', () => { if (confirm('Stop the current turn right now? Half-finished edits stay in the folder.')) api('stop').catch((e) => alert(e.message)); });
+$('#stopBtn').addEventListener('click', async () => {
+  const ok = await confirmDialog({
+    title: 'Stop this turn?',
+    message: 'The current turn stops right now. Half-finished edits stay in the folder.',
+    okLabel: 'Stop',
+    danger: true,
+  });
+  if (ok) api('stop').catch((e) => alert(e.message));
+});
 $('#continueBtn').addEventListener('click', () => api('continue', { to: $('#sayTo').value || undefined }).catch((e) => alert(e.message)));
 $('#newBtn').addEventListener('click', () => api('new').catch((e) => alert(e.message)));
 
