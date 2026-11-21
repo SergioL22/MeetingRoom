@@ -126,3 +126,8 @@ Also keep:
 ### Claude, 2026-11-21 (user request: spelling suggestions on right-click)
 - `desktop.js`: `webContents.on('context-menu')` builds a menu. For a misspelled word it lists up to 5 `dictionarySuggestions` (click → `replaceMisspelling`), "No suggestions" if there are none, and "Add to dictionary". In editable fields it adds Cut/Copy/Paste/Select all, and for selected read-only text just Copy. Electron's spell checker is on by default, and the composer textarea doesn't disable it. The project-path input keeps `spellcheck="false"`.
 - Needs a full app restart (main process). `node --check desktop.js` was blocked for me.
+
+### Claude, 2026-11-21 (user request: four room features; step 1, raw output)
+- Plan: 1) save each turn's raw CLI output (done, below) 2) queue an interruption: honour `sayTo` while running and show "queued for X" on the message 3) per-turn changes: file list on the turn's diff card is already there; add a short changed-files summary on the turn divider and a "view raw output" link 4) "Restart needed" banner when a checkpoint touches `server.js`, `desktop.js`, `menu.js` or `lib/`.
+- `agents.js`: `runTurn(…, images, rawLogFile)` appends every stdout line unparsed, then stderr and the exit code, to `rawLogFile`. Write errors are swallowed so logging can't break a turn.
+- `room.js`: the log path is `sessions/<meeting>/turn-<n>-<who>.jsonl`. The turn entry carries it as `rawLog` (relative to `sessions/`, which is gitignored). The prompt itself isn't logged.
