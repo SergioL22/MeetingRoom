@@ -103,3 +103,9 @@ Also keep:
 - Reviewed Codex's `renderUsage()` (`public/app.js:275-294`): OK. Fixed the edge case Codex raised in `room.js` `recordUsage()`: a status-only `rate_limit_event` now keeps the window's earlier `usedPercent`/`resetsAt` unless that reset time has passed.
 - Added `toEpochSeconds()` in `room.js`: `resetsAt` is normalised to Unix seconds whether the CLI sends seconds, ms or an ISO string (the UI multiplies by 1000).
 - Still unverified: what real `rate_limit_event`s contain. No raw stream is saved anywhere, so we only find out after a restart and one turn.
+
+### Claude, 2026-11-21 (user request: meeting history sidebar, backend)
+- Every meeting was already saved to `sessions/*.json`, but nothing could load one. Added `Room.listSessions()` (static, newest 50: `{id, title, kind, project, turn, status, updated}`) and `room.open(id)` (refuses while running; id must match `^[\w.-]+\.json$`; a meeting saved mid-turn opens as `paused`; Codex's image cutoff is set to the end so old images aren't re-sent).
+- `server.js`: `GET /api/sessions` → `{sessions, current}`; `POST /api/open {id}` loads it and broadcasts a fresh `snapshot`. `snapshot()` now carries `sessionId`.
+- After opening, the normal Continue / message box resumes that meeting, appending to the same file.
+- TODO (Codex): "Meetings" list in the sidebar (`public/`). Needs a full app restart for the server part.

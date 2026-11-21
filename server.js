@@ -80,6 +80,9 @@ const server = http.createServer(async (req, res) => {
       req.on('close', () => { clients.delete(res); clearInterval(ping); });
       return;
     }
+    if (req.method === 'GET' && url.pathname === '/api/sessions') {
+      return send(res, 200, { sessions: Room.listSessions(), current: room.sessionFile ? path.basename(room.sessionFile) : null });
+    }
     if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
     const canAttach = url.pathname === '/api/start' || url.pathname === '/api/say';
     const body = await readJson(req, canAttach ? 15 * 1024 * 1024 : 1e6);
@@ -94,6 +97,7 @@ const server = http.createServer(async (req, res) => {
       case '/api/pause': room.pause(); break;
       case '/api/stop': room.stop(); break;
       case '/api/new': if (room.status === 'running') throw new Error('Stop the meeting first.'); room.reset(); broadcast({ type: 'snapshot', state: room.snapshot() }); break;
+      case '/api/open': room.open(body.id); broadcast({ type: 'snapshot', state: room.snapshot() }); break;
       case '/api/check': return send(res, 200, await checkTools());
       default: return send(res, 404, { error: 'Unknown endpoint' });
     }
