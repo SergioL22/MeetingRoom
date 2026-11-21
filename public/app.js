@@ -148,7 +148,7 @@ function renderEntry(e, live) {
   switch (e.kind) {
     case 'user':
       t.append(el(`<div class="entry user"><div class="avatar small you">You</div><div class="body">
-        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}</div></div></div>`));
+        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}${e.attachments?.length ? `<span class="attachment-count">${e.attachments.length} image${e.attachments.length === 1 ? '' : 's'} attached</span>` : ''}</div></div></div>`));
       break;
 
     case 'turn':
@@ -283,11 +283,11 @@ function renderAll() {
 // ---- wiring -----------------------------------------------------------------
 
 // Start a meeting from the setup panel's settings, with a goal and/or a chat message.
-async function startMeeting({ message } = {}) {
+async function startMeeting({ message, images } = {}) {
   const f = $('#setup');
   $('#setupError').textContent = '';
   await api('start', {
-    project: f.project.value, goal: f.goal.value, message,
+    project: f.project.value, goal: f.goal.value, message, images,
     first: $('#sayTo').value || undefined, lead: f.lead.value,
     maxTurns: Number(f.maxTurns.value), checkpoint: f.checkpoint.checked,
     autoExtend: f.autoExtend.checked, waitForUser: f.waitForUser.checked,
@@ -301,16 +301,110 @@ $('#setup').addEventListener('submit', async (e) => {
   try { await startMeeting(); } catch (err) { $('#setupError').textContent = err.message; }
 });
 
+let pastedImages = [];
+let readingImages = false;
+let sendingMessage = false;
+const sendButton = $('#composer button[type="submit"]');
+
+function showAttachmentError(message = '') {
+  const error = $('#attachmentError');
+  error.textContent = message;
+  error.classList.toggle('hidden', !message);
+}
+
+function updateAttachmentPreviews() {
+  const strip = $('#attachmentPreviews');
+  strip.replaceChildren();
+  strip.classList.toggle('hidden', !pastedImages.length);
+  sendButton.disabled = sendingMessage || readingImages;
+  for (const image of pastedImages) {
+    const preview = el('<div class="attachment-preview"><img><button type="button" class="attachment-remove">×</button></div>');
+    const thumbnail = preview.querySelector('img');
+    thumbnail.src = image.dataUrl;
+    thumbnail.alt = image.name;
+    const remove = preview.querySelector('button');
+    remove.setAttribute('aria-label', `Remove ${image.name}`);
+    remove.disabled = sendingMessage || readingImages;
+    remove.onclick = () => {
+      pastedImages = pastedImages.filter((other) => other !== image);
+      showAttachmentError();
+      updateAttachmentPreviews();
+      $('#say').focus();
+    };
+    strip.append(preview);
+  }
+}
+
+$('#say').addEventListener('paste', async (e) => {
+  const clipboard = e.clipboardData;
+  if (!clipboard) return;
+  const files = [...clipboard.files].filter((file) => file.type.startsWith('image/'));
+  if (!files.length) {
+    for (const item of clipboard.items) {
+      if (item.kind === 'file' && item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) files.push(file);
+      }
+    }
+  }
+  if (!files.length) return;
+  if (!clipboard.getData('text/plain')) e.preventDefault();
+  if (readingImages || sendingMessage) return;
+  if (files.some((file) => !['image/png', 'image/jpeg'].includes(file.type))) {
+    showAttachmentError('Paste a PNG or JPEG image.');
+    return;
+  }
+  if (pastedImages.length + files.length > 4) {
+    showAttachmentError('Attach up to four images.');
+    return;
+  }
+  const total = pastedImages.reduce((sum, image) => sum + image.size, 0) + files.reduce((sum, file) => sum + file.size, 0);
+  if (total > 10 * 1024 * 1024) {
+    showAttachmentError('Attachments must total 10 MB or less.');
+    return;
+  }
+  readingImages = true;
+  showAttachmentError();
+  updateAttachmentPreviews();
+  try {
+    const images = await Promise.all(files.map((file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: file.name || 'Pasted image', dataUrl: reader.result, size: file.size });
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    })));
+    pastedImages.push(...images);
+  } catch {
+    showAttachmentError('Could not read a pasted image. Try copying it again.');
+  } finally {
+    readingImages = false;
+    updateAttachmentPreviews();
+  }
+});
+
 $('#composer').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const text = $('#say').value.trim();
-  if (!text) return;
+  if (readingImages || sendingMessage) return;
+  const input = $('#say');
+  const text = input.value.trim();
+  const images = pastedImages.map(({ name, dataUrl }) => ({ name, dataUrl }));
+  if (!text && !images.length) return;
+  sendingMessage = true;
+  input.readOnly = true;
+  showAttachmentError();
+  updateAttachmentPreviews();
   try {
-    if (!state.config) await startMeeting({ message: text }); // no meeting yet: chatting starts one
-    else await api('say', { text, to: $('#sayTo').value || undefined });
-    $('#say').value = ''; autosize();
+    if (!state.config) await startMeeting({ message: text, images });
+    else await api('say', { text, images, to: $('#sayTo').value || undefined });
+    input.value = '';
+    pastedImages = [];
+    autosize();
   } catch (err) {
-    if (!state.config) $('#setupError').textContent = err.message; else alert(err.message);
+    showAttachmentError(err.message);
+  } finally {
+    sendingMessage = false;
+    input.readOnly = false;
+    updateAttachmentPreviews();
   }
 });
 $('#say').addEventListener('keydown', (e) => {

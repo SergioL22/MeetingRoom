@@ -335,6 +335,13 @@ button:disabled { opacity: .5; cursor: default; }
   border-radius: var(--radius-sm); background: var(--panel-2);
 }
 .composer button { padding-inline: 16px; }
+.attachment-previews, .attachment-error { grid-column: 1 / -1; }
+.attachment-previews { display: flex; flex-wrap: wrap; gap: 8px; }
+.attachment-preview { display: flex; align-items: start; gap: 4px; }
+.attachment-preview img { width: 72px; height: 56px; object-fit: contain; background: var(--panel-3); border-radius: var(--radius-sm); }
+.composer .attachment-remove { min-width: 28px; min-height: 28px; padding: 0; }
+.attachment-error { margin: 0; color: var(--danger); }
+.attachment-count { display: block; color: var(--muted); font-size: .85em; }
 
 :is(.side, .composer) :is(input, select, textarea):focus-visible {
   outline: none; border-color: var(--accent); box-shadow: var(--focus);

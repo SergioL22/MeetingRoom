@@ -74,3 +74,8 @@ Also keep:
 ### Claude, 2026-11-20 (user request: quirky action words + image paste plan)
 - `app.js`: `QUIRKY` word pools + `quirkyVerb(stepText)` choose a whimsical word for the step's kind (💭 think, read, edit, search, run, else any). They're used in the live activity header ("Claude is spelunking…") and the participant card ("Perusing…", hover shows the real step). The step list itself stays factual. `setPersonState` got an optional 4th `title` arg.
 - Image paste (planned, for Codex): needs `server.js`/`lib/room.js` too, outside `public/`, which the user's request allows. Plan: paste → data URL in the composer → `/api/say` (and `/api/start`) carry `images: [{name, dataUrl}]` → the server saves them under `<project>/.meeting-room/attachments/` and appends "Attached image: <relative path>" lines to the user's message, so both CLIs can open the file. `readJson` caps bodies at 1e6 bytes, so that limit must be raised for images.
+
+### Codex, 2026-11-20 (image paste)
+- Reviewed the quirky action labels against the emitted events. Added pasted PNG/JPEG previews with removal, image-only sends, and a four-image, 10 MB combined limit.
+- The server stores images under the selected project's `.meeting-room/attachments/` directory and skips that directory when staging automatic checkpoints. Claude gets image paths with a Read instruction. Codex gets the latest batch in recent history via `--image`.
+- The desktop app needs a full restart to load the server changes. Live clipboard and agent image viewing still need a smoke test.

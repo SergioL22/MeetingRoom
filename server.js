@@ -31,11 +31,25 @@ function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.end(typeof body === 'string' ? body : JSON.stringify(body));
 }
 
-function readJson(req) {
+function readJson(req, limit) {
   return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (c) => { data += c; if (data.length > 1e6) req.destroy(); });
-    req.on('end', () => { try { resolve(data ? JSON.parse(data) : {}); } catch (e) { reject(e); } });
+    const chunks = [];
+    let size = 0;
+    req.on('error', reject);
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        chunks.length = 0;
+        reject(new Error('Request is too large.'));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (size > limit) return;
+      try { resolve(size ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); }
+      catch (err) { reject(err); }
+    });
   });
 }
 
@@ -67,11 +81,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
-    const body = await readJson(req);
+    const canAttach = url.pathname === '/api/start' || url.pathname === '/api/say';
+    const body = await readJson(req, canAttach ? 15 * 1024 * 1024 : 1e6);
     switch (url.pathname) {
       case '/api/start': await room.start(body); break;
       case '/api/say':
-        room.say(body.text);
+        room.say(body.text, body.images);
         if (room.config && room.status !== 'running') room.resume({ who: body.to });
         break;
       case '/api/continue': room.resume({ who: body.to }); break;
