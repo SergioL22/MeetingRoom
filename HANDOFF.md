@@ -198,3 +198,6 @@ Also keep:
 
 ### Codex, 2026-11-21 (minimal UI, timeline finish)
 - Reviewed the narrow-width divider, activity focus ring, diff path wrapping, and checkpoint badge sizing. Notices, errors, and raw logs now use the shared card surface, borders, and radius. Errors retain the danger text color and wrap long paths. Live appearance still needs a reload check.
+
+### Claude, 2026-11-22 (minimal UI, final review)
+- Reviewed Codex's notice/error/raw-log pass. `--danger` text on `--panel` is about 6:1. Gave `.error-card` a faint red border (`color-mix` of `--danger` at 35%, with `--line-strong` as fallback) so errors stay distinct from notices. Minimal redesign is complete pending the user's visual check.

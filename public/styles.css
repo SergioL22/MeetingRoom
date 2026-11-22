@@ -402,7 +402,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   padding: 4px 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
 }
 .error-card {
-  margin-left: 42px; max-width: 858px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--danger);
+  margin-left: 42px; max-width: 858px; border: 1px solid var(--line-strong); border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: var(--panel); color: var(--danger);
   border-radius: var(--radius); padding: 10px 14px; font-size: 13px; overflow-wrap: anywhere;
 }
 
