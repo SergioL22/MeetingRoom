@@ -207,3 +207,7 @@ Also keep:
 - New token `--line-hover` (`#ffffff3d`) replaces the hard-coded `#5a5a52` on button hover and the scrollbar thumb hover.
 - Status pill states (running/paused/done/error) and `button.danger` now use faint `color-mix` tints of their own color instead of solid dark blocks; the old fixed colors stay declared first as fallbacks.
 - Plan: 2) type scale (collapse 11/11.5/12/12.5/13px into a few tokens) 3) spacing rhythm in sidebar + timeline 4) composer + empty state 5) final review.
+
+### Claude, 2026-11-22 (general polish, step 3: spacing)
+- Reviewed Codex's step 2 (`--fs-xs/sm/md`): every small size now uses a token; nothing at narrow widths depends on the old half-pixel sizes.
+- Spacing moved onto a 4px grid: sidebar padding 20px all round, section gap 24px, people gap 8px, label/check/progress spacing 12/8/8px, input top margin 6px, speaker name 4px, activity list gap 4px, timeline top padding 24px, composer 16/20px. The 42px card indent (30px avatar + 12px gap) is deliberate and stays.
