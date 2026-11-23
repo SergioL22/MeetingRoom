@@ -315,6 +315,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* `.empty` is also used as `.diff.empty`, so scope the welcome-screen rules. */
 .empty:not(.diff) { margin: auto; text-align: center; max-width: 460px; color: var(--muted); padding: 24px; }
 .empty h1 { color: var(--text); font-size: 24px; font-weight: 650; letter-spacing: -.02em; margin: 16px 0 8px; text-wrap: balance; }
+#emptyChatHeading { overflow-wrap: anywhere; }
 .empty p { margin: 0; }
 .empty p + p { margin-top: 8px; }
 .empty-icon {
@@ -328,10 +329,11 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .entry .who { font-weight: 600; font-size: var(--fs-md); margin-bottom: 4px; }
 .entry .who time { color: var(--muted); font-weight: 400; font-size: var(--fs-xs); margin-left: 8px; font-variant-numeric: tabular-nums; }
 
-.bubble {
+.bubble, .activity, .diff, .error-card {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 12px 16px; overflow-wrap: anywhere;
 }
+.bubble, .activity, .diff summary, .diff.empty, .error-card { padding: 12px 16px; }
+.bubble { overflow-wrap: anywhere; }
 .entry.claude .bubble {
   font: 15px/1.6 Georgia, "Times New Roman", serif;
 }
@@ -378,8 +380,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* activity: what the agent is doing during its turn */
 .activity {
   margin-left: 42px; max-width: 858px; width: calc(100% - 42px);
-  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
-  padding: 8px 12px; font-size: var(--fs-md); color: var(--muted);
+  font-size: var(--fs-md); color: var(--muted);
 }
 /* padding + equal negative margin: room for the focus ring without shifting the layout */
 .activity summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; }
@@ -413,31 +414,32 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* code changes */
 .diff {
   margin-left: 42px; max-width: 858px; width: calc(100% - 42px);
-  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden;
+  overflow: hidden;
 }
-.diff summary { cursor: pointer; padding: 10px 14px; display: flex; gap: 10px; align-items: center; font-size: var(--fs-md); transition: background .15s var(--ease); }
+.diff summary { cursor: pointer; display: flex; gap: 8px; align-items: center; font-size: var(--fs-md); transition: background .15s var(--ease); }
 .diff summary:hover { background: var(--panel-2); }
 .diff summary .sha {
   margin-left: auto; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-sm);
   padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line);
 }
-.diff .files { padding: 0 14px 10px; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; } /* long paths would be clipped by overflow:hidden */
+.diff .files { padding: 0 16px 12px; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; } /* long paths would be clipped by overflow:hidden */
 .diff summary .sha { flex: none; }
 .diff pre { margin: 0; max-height: 480px; overflow: auto; font: var(--fs-sm)/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; border-top: 1px solid var(--line); background: var(--bg); padding: 6px 0; }
-.diff pre span { display: block; padding: 0 14px; white-space: pre; }
+.diff pre span { display: block; padding: 0 16px; white-space: pre; }
 .diff .add { background: var(--add); color: var(--add-text); }
 .diff .del { background: var(--del); color: var(--del-text); }
 .diff .hunk { color: var(--accent); }
 .diff .meta { color: var(--muted); }
-.diff.empty { color: var(--muted); padding: 8px 14px; font-size: var(--fs-md); background: transparent; }
+.diff.empty { color: var(--muted); font-size: var(--fs-md); }
 
 .notice {
   align-self: center; color: var(--muted); font-size: var(--fs-sm); text-align: center; max-width: 700px;
   padding: 4px 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
 }
 .error-card {
-  margin-left: 42px; max-width: 858px; border: 1px solid var(--line-strong); border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: var(--panel); color: var(--danger);
-  border-radius: var(--radius); padding: 10px 14px; font-size: var(--fs-md); overflow-wrap: anywhere;
+  margin-left: 42px; max-width: 858px; border-color: var(--line-strong);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger); font-size: var(--fs-md); overflow-wrap: anywhere;
 }
 
 @media (max-width: 860px) {
