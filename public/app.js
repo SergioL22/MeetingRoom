@@ -465,7 +465,7 @@ function renderEntry(e, live) {
         turnFileSummary.textContent = ` · ${count} file${count === 1 ? '' : 's'} changed`;
       }
       if (e.empty) { t.append(el(`<div class="diff empty">No file changes this turn.</div>`)); break; }
-      t.append(el(`<details class="diff"><summary>📝 <strong>${e.files.length} file${e.files.length === 1 ? '' : 's'} changed</strong> by ${esc(nameOf(e.who))}
+      t.append(el(`<details class="diff"><summary><span class="diff-title">📝 <strong>${e.files.length} file${e.files.length === 1 ? '' : 's'} changed</strong> by ${esc(nameOf(e.who))}</span>
         <span class="sha" title="Git checkpoint. Undo with: git revert ${esc(e.sha)}">checkpoint ${esc(e.sha)}</span></summary>
         <div class="files">${e.files.map(esc).join(' · ')}</div><pre>${renderPatch(e.patch)}</pre></details>`));
       break;

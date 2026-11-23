@@ -424,6 +424,10 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 .diff .files { padding: 0 16px 12px; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; } /* long paths would be clipped by overflow:hidden */
 .diff summary .sha { flex: none; }
+/* Narrow widths / long model names: the title wraps inside itself, and the badge + chevron
+   drop to a second line (still right-aligned) instead of being clipped by overflow:hidden. */
+.diff summary { flex-wrap: wrap; row-gap: 4px; }
+.diff summary .diff-title { min-width: 0; overflow-wrap: anywhere; }
 .diff pre { margin: 0; max-height: 480px; overflow: auto; font: var(--fs-sm)/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; border-top: 1px solid var(--line); background: var(--bg); padding: 6px 0; }
 .diff pre span { display: block; padding: 0 16px; white-space: pre; }
 .diff .add { background: var(--add); color: var(--add-text); }
