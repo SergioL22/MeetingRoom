@@ -236,16 +236,20 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   font-size: var(--fs-xs); font-weight: 650; margin: 0 0 12px; color: var(--muted);
   text-transform: uppercase; letter-spacing: .07em;
 }
-.setup label { display: block; min-width: 0; font-size: var(--fs-sm); color: var(--muted); margin-bottom: 12px; }
+.setup label:not(.check), .team-picker legend {
+  color: var(--text); font-size: var(--fs-sm); font-weight: 600;
+}
+.setup label:not(.check) { display: block; min-width: 0; margin-bottom: 16px; }
 .setup input:not([type="checkbox"]), .setup textarea, .setup select, .live-settings input[type="number"] {
-  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--field-line);
+  border-radius: var(--radius-sm); border: 1px solid var(--field-line);
   background: var(--bg); color: var(--text);
 }
 .setup input:not([type="checkbox"]), .setup textarea, .setup select {
-  display: block; width: 100%; margin-top: 6px;
+  display: block; width: 100%; min-height: 32px; margin-top: 4px;
+  padding: 6px 8px; font-size: var(--fs-sm); font-weight: 400;
 }
 .setup textarea { resize: vertical; }
-.setup .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.setup .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .setup label.check, .live-settings label {
   display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px;
   color: var(--text); font-size: var(--fs-md);
@@ -259,8 +263,9 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .live-settings input[type="number"] { width: 72px; padding: 6px 8px; }
 .setup .error:empty, .live-settings .hint:empty { display: none; }
 /* team picker: one compact row per AI (provider · model · remove) */
-.team-picker { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
-.team-picker legend { padding: 0; margin-bottom: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.team-picker { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+#chatSetup .team-picker { margin-bottom: 0; }
+.team-picker legend { padding: 0; margin-bottom: 4px; }
 .team-picker ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 /* provider stays just wide enough for "Claude ▾"; the model box takes the rest */
 .team-picker li {
