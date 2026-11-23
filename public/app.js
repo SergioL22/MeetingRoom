@@ -503,7 +503,7 @@ let shownSetupRows;
 
 function visibleTeam() {
   if (isCurrentRoom()) return activeTeam();
-  return roomMode === 'build' ? setupTeamMembers() : DEFAULT_TEAM;
+  return setupTeamMembers();
 }
 
 function selectedRecipient() {
@@ -512,7 +512,7 @@ function selectedRecipient() {
 }
 
 function renderTeamControls(team) {
-  const choosingBuildTeam = roomMode === 'build' && !isCurrentRoom();
+  const choosingBuildTeam = !isCurrentRoom(); // the setup picker's team, in Build or Chat
   const key = JSON.stringify([choosingBuildTeam, team]);
   if (key === shownTeamKey) return;
   shownTeamKey = key;
@@ -580,6 +580,11 @@ function renderChrome() {
     button.setAttribute('aria-pressed', String(button.dataset.roomMode === roomMode));
   }
   $('#setup').classList.toggle('hidden', has || chat || blocked);
+  $('#chatSetup').classList.toggle('hidden', has || !chat || blocked);
+  // One shared team picker: in the Chat setup on the Chat tab, above Lead in Build.
+  const picker = $('#teamPicker');
+  if (chat && picker.parentElement !== $('#chatSetup')) $('#chatSetupError').before(picker);
+  if (!chat && picker.parentElement !== $('#setup')) $('#setup').lead.closest('.row').before(picker);
   $('#composer').classList.toggle('hidden', blocked);
   $('#progress').classList.toggle('hidden', !has || chat);
   $('#pauseBtn').classList.toggle('hidden', !has || status !== 'running');
@@ -774,15 +779,20 @@ renderTeamControls(visibleTeam());
 // Start a meeting from the setup panel's settings, with a goal and/or a chat message.
 async function startMeeting({ message, images } = {}) {
   const first = selectedRecipient();
+  const errorBox = $(roomMode === 'chat' ? '#chatSetupError' : '#setupError');
+  errorBox.textContent = '';
+  const team = setupTeamMembers();
+  const bad = team.find((m) => m.model && !MODEL_OK.test(m.model));
+  if (bad) {
+    const message = `Model names can only use letters, digits and . : - _ [ ] (check "${bad.model}").`;
+    errorBox.textContent = message;
+    throw new Error(message);
+  }
   if (roomMode === 'chat') {
-    await api('start', { mode: 'chat', message, images, first });
+    await api('start', { mode: 'chat', message, images, first, team });
     return;
   }
   const f = $('#setup');
-  $('#setupError').textContent = '';
-  const team = setupTeamMembers();
-  const bad = team.find((m) => m.model && !MODEL_OK.test(m.model));
-  if (bad) throw new Error(`Model names can only use letters, digits and . : - _ [ ] (check "${bad.model}").`);
   await api('start', {
     project: f.project.value, goal: f.goal.value, message, images, team,
     first, lead: f.lead.value,

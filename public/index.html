@@ -72,6 +72,12 @@
         <p class="hint left" id="liveHint"></p>
       </section>
 
+      <!-- Chat setup: renderChrome() moves the shared .team-picker in here on the Chat tab. -->
+      <section id="chatSetup" class="setup hidden" aria-labelledby="chatSetupHeading">
+        <h2 id="chatSetupHeading">Start a chat</h2>
+        <p class="error" id="chatSetupError"></p>
+      </section>
+
       <form id="setup" class="setup">
         <h2>Start a meeting</h2>
         <label>Project folder
@@ -80,7 +86,7 @@
         <label>Goal <span class="optional">(optional)</span>
           <textarea name="goal" rows="4" placeholder="A task for them to work on, e.g. Block remote images in emails by default, with a 'Load images' button per message. Leave empty to just chat."></textarea>
         </label>
-        <fieldset class="team-picker">
+        <fieldset class="team-picker" id="teamPicker">
           <legend>Team <span class="optional">(2 to 4 AIs, in turn order)</span></legend>
           <ol id="teamList"></ol>
           <button type="button" class="team-add" id="teamAddBtn">+ Add AI</button>
