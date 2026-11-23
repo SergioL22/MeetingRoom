@@ -551,7 +551,7 @@ function renderUsage(who) {
   const usage = state.usage?.[who];
   const parts = Object.values(usage?.limits ?? {}).map(({ window, status, usedPercent, resetsAt }) => {
     const name = Object.hasOwn(limitNames, window) ? limitNames[window] : window.replaceAll('_', ' ');
-    const used = Number.isFinite(usedPercent) ? `${usedPercent}% used` : status?.replaceAll('_', ' ') || 'Limit unavailable';
+    const used = Number.isFinite(usedPercent) ? `${Math.floor(usedPercent)}% used` : status?.replaceAll('_', ' ') || 'Limit unavailable';
     const reset = new Date(resetsAt * 1000);
     const resetLabel = resetsAt && Number.isFinite(reset.getTime())
       ? `, resets ${reset.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
