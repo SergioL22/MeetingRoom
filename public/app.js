@@ -733,10 +733,11 @@ function renderTeamPicker() {
   renderLeadOptions();
 }
 
-// Lead options follow the team; keep the chosen lead when it's still on the team.
+// Lead options follow the team. The lead is tracked by picker row (object), not by id,
+// because removing or re-providering an earlier row renumbers ids (claude-2 → claude).
+let leadRow = setupTeam[0];
 function renderLeadOptions() {
   const select = $('#setup').lead;
-  const keep = select.value;
   const members = setupTeamMembers();
   select.replaceChildren(...members.map((m) => {
     const opt = document.createElement('option');
@@ -744,8 +745,10 @@ function renderLeadOptions() {
     opt.textContent = m.name;
     return opt;
   }));
-  select.value = members.some((m) => m.id === keep) ? keep : members[0].id;
+  if (!setupTeam.includes(leadRow)) leadRow = setupTeam[0];
+  select.selectedIndex = setupTeam.indexOf(leadRow);
 }
+$('#setup').lead.addEventListener('change', (e) => { leadRow = setupTeam[e.target.selectedIndex] || setupTeam[0]; });
 
 function teamChanged(rerender) {
   try { localStorage.setItem('mr.team', JSON.stringify(setupTeam)); } catch { /* optional */ }
