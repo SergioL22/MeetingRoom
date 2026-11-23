@@ -201,3 +201,9 @@ Also keep:
 
 ### Claude, 2026-11-22 (minimal UI, final review)
 - Reviewed Codex's notice/error/raw-log pass. `--danger` text on `--panel` is about 6:1. Gave `.error-card` a faint red border (`color-mix` of `--danger` at 35%, with `--line-strong` as fallback) so errors stay distinct from notices. Minimal redesign is complete pending the user's visual check.
+
+### Claude, 2026-11-22 (general polish meeting, step 1: buttons + status pill)
+- Turns 52–60 of this meeting were spent on OneBox by mistake (user's request was meant for OneBox); nothing in this repo changed then.
+- New token `--line-hover` (`#ffffff3d`) replaces the hard-coded `#5a5a52` on button hover and the scrollbar thumb hover.
+- Status pill states (running/paused/done/error) and `button.danger` now use faint `color-mix` tints of their own color instead of solid dark blocks; the old fixed colors stay declared first as fallbacks.
+- Plan: 2) type scale (collapse 11/11.5/12/12.5/13px into a few tokens) 3) spacing rhythm in sidebar + timeline 4) composer + empty state 5) final review.
