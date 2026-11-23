@@ -500,6 +500,7 @@ function setPersonState(who, text, working, title = text) {
 
 let shownTeamKey;
 let shownSetupRows;
+let shownChoosing;
 const teamNameList = new Intl.ListFormat('en', { type: 'conjunction' });
 
 function visibleTeam() {
@@ -548,7 +549,11 @@ function renderTeamControls(team) {
     option.hidden = option.disabled = absent.some((member) => member.id === id);
     select.add(option);
   }
-  select.value = selectedRow && choosingTeam
+  // A recipient picked in a saved meeting shouldn't steer a new setup's first message, or vice versa.
+  const switchedContext = shownChoosing !== undefined && shownChoosing !== choosingTeam;
+  shownChoosing = choosingTeam;
+  select.value = switchedContext ? ''
+    : selectedRow && choosingTeam
     ? team[setupTeam.indexOf(selectedRow)]?.id ?? ''
     : team.some(({ id }) => id === selected) ? selected : '';
   for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
