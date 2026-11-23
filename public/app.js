@@ -499,6 +499,7 @@ function setPersonState(who, text, working, title = text) {
 }
 
 let shownTeamKey;
+let shownSetupRows;
 
 function visibleTeam() {
   if (isCurrentRoom()) return activeTeam();
@@ -511,7 +512,8 @@ function selectedRecipient() {
 }
 
 function renderTeamControls(team) {
-  const key = JSON.stringify(team);
+  const choosingBuildTeam = roomMode === 'build' && !isCurrentRoom();
+  const key = JSON.stringify([choosingBuildTeam, team]);
   if (key === shownTeamKey) return;
   shownTeamKey = key;
 
@@ -536,13 +538,18 @@ function renderTeamControls(team) {
 
   const select = $('#sayTo');
   const selected = select.value;
+  // Read the previous option's row so desktop shortcuts that set .value also work.
+  const selectedRow = shownSetupRows?.[select.selectedIndex - 1];
+  shownSetupRows = choosingBuildTeam ? [...setupTeam] : undefined;
   select.length = 1;
   for (const { id, name } of [...team, ...absent]) {
     const option = new Option(name, id);
     option.hidden = option.disabled = absent.some((member) => member.id === id);
     select.add(option);
   }
-  select.value = team.some(({ id }) => id === selected) ? selected : '';
+  select.value = selectedRow && choosingBuildTeam
+    ? team[setupTeam.indexOf(selectedRow)]?.id ?? ''
+    : team.some(({ id }) => id === selected) ? selected : '';
   for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
 }
 
