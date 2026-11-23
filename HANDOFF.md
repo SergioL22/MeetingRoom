@@ -211,3 +211,8 @@ Also keep:
 ### Claude, 2026-11-22 (general polish, step 3: spacing)
 - Reviewed Codex's step 2 (`--fs-xs/sm/md`): every small size now uses a token; nothing at narrow widths depends on the old half-pixel sizes.
 - Spacing moved onto a 4px grid: sidebar padding 20px all round, section gap 24px, people gap 8px, label/check/progress spacing 12/8/8px, input top margin 6px, speaker name 4px, activity list gap 4px, timeline top padding 24px, composer 16/20px. The 42px card indent (30px avatar + 12px gap) is deliberate and stays.
+
+### Claude, 2026-11-22 (user request: desktop notification when done)
+- `app.js` `notifyRunEnded(before, after, config)`, called from the `status` event: on running → done/paused/error it shows a `new Notification('Meeting Room', {body})` (Windows toast via Electron; `setAppUserModelId` is already set). The body reuses the room's closing notice (pushed just before `setStatus`), else a generic line. Clicking it focuses the window.
+- Skipped when the user pressed the Pause/Stop buttons (`userHalted`, reset on the next `running`). The menu's Pause/Stop call the server directly, so they still notify.
+- Phone notification: postponed at the user's request.

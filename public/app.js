@@ -103,6 +103,7 @@ function connect() {
     }
     else if (ev.type === 'status') {
       const wasCurrent = isCurrentRoom();
+      notifyRunEnded(state.status, ev.status, ev.config);
       Object.assign(state, { status: ev.status, config: ev.config, turn: ev.turn, speaking: ev.speaking, next: ev.next });
       if (wasCurrent !== isCurrentRoom() || !isCurrentRoom()) renderAll();
       else renderChrome();
@@ -117,6 +118,25 @@ function connect() {
       refreshMeetings();
     }
   };
+}
+
+// ---- desktop notification when a run ends -------------------------------------
+// Electron shows these as Windows toasts. Skipped when the user pressed Pause/Stop.
+
+let userHalted = false;
+
+function notifyRunEnded(before, after, config) {
+  if (after === 'running') { userHalted = false; return; }
+  if (before !== 'running' || userHalted || typeof Notification !== 'function') return;
+  // The room pushes its closing notice just before the status change, so reuse it.
+  const last = state.timeline[state.timeline.length - 1];
+  const body = last?.kind === 'notice' && last.text ? last.text
+    : after === 'error' ? 'The meeting stopped with an error.'
+    : `${modeOf(config) === 'chat' ? 'Chat' : 'Meeting'} finished. Your turn.`;
+  try {
+    const n = new Notification('Meeting Room', { body, silent: false });
+    n.onclick = () => window.focus();
+  } catch { /* notifications unavailable: ignore */ }
 }
 
 // ---- saved meetings ----------------------------------------------------------
@@ -739,7 +759,10 @@ $('#liveRound').addEventListener('change', (e) => saveSetting({ roundSize: Numbe
 $('#liveAuto').addEventListener('change', (e) => saveSetting({ autoExtend: e.target.checked }));
 $('#liveWait').addEventListener('change', (e) => saveSetting({ waitForUser: e.target.checked }));
 
-$('#pauseBtn').addEventListener('click', () => api('pause').catch((e) => alert(e.message)));
+$('#pauseBtn').addEventListener('click', () => {
+  userHalted = true;
+  api('pause').catch((e) => alert(e.message));
+});
 $('#stopBtn').addEventListener('click', async () => {
   const ok = await confirmDialog({
     title: 'Stop this turn?',
@@ -747,7 +770,9 @@ $('#stopBtn').addEventListener('click', async () => {
     okLabel: 'Stop',
     danger: true,
   });
-  if (ok) api('stop').catch((e) => alert(e.message));
+  if (!ok) return;
+  userHalted = true;
+  api('stop').catch((e) => alert(e.message));
 });
 $('#continueBtn').addEventListener('click', () => api('continue', { to: $('#sayTo').value || undefined }).catch((e) => alert(e.message)));
 $('#newBtn').addEventListener('click', () => api('new').catch((e) => alert(e.message)));
