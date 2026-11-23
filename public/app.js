@@ -568,7 +568,7 @@ function renderChrome() {
   const team = visibleTeam();
   renderTeamControls(team);
   const chatHeading = $('#emptyChatHeading');
-  if (chatHeading) chatHeading.textContent = `Chat with ${teamNameList.format(team.map(({ name }) => name))}`;
+  if (chatHeading) chatHeading.textContent = `Chat with ${teamNameList.format(team.map(({ name }) => name.replace(/ /g, ' ')))}`; // keep "Claude (opus)" on one line
   let queuedFor = null;
   if (status === 'running') {
     for (let i = state.timeline.length - 1; i >= 0; i--) {
