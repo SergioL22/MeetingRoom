@@ -617,6 +617,78 @@ for (const button of document.querySelectorAll('[data-room-mode]')) {
   button.addEventListener('click', () => selectRoomMode(button.dataset.roomMode));
 }
 
+// ---- setup team picker (Build tab) ----------------------------------------------
+// Rows of { provider, model }. Ids mirror lib/room.js normalizeTeam(): the first of a
+// provider is "<provider>", later ones "<provider>-2", "-3"…, so the default team
+// stays claude/codex and the Lead select can reference members before the start.
+const TEAM_MIN = 2, TEAM_MAX = 4;
+const TEAM_PROVIDERS = { claude: 'Claude', codex: 'Codex' };
+const MODEL_OK = /^[\w.:[\]-]{1,64}$/; // same rule as lib/agents.js MODEL_RE
+let setupTeam = [{ provider: 'claude', model: '' }, { provider: 'codex', model: '' }];
+try {
+  const saved = JSON.parse(localStorage.getItem('mr.team') || 'null');
+  if (Array.isArray(saved) && saved.length >= TEAM_MIN && saved.length <= TEAM_MAX
+    && saved.every((m) => Object.hasOwn(TEAM_PROVIDERS, m?.provider))) {
+    setupTeam = saved.map((m) => ({ provider: m.provider, model: String(m.model || '') }));
+  }
+} catch { /* optional */ }
+
+function setupTeamMembers() {
+  const counts = {};
+  return setupTeam.map(({ provider, model }) => {
+    counts[provider] = (counts[provider] || 0) + 1;
+    const id = counts[provider] === 1 ? provider : `${provider}-${counts[provider]}`;
+    const m = model.trim();
+    return { id, provider, model: m || null, name: m ? `${TEAM_PROVIDERS[provider]} (${m})` : TEAM_PROVIDERS[provider] };
+  });
+}
+
+function renderTeamPicker() {
+  const list = $('#teamList');
+  list.replaceChildren(...setupTeam.map((m, i) => {
+    const li = el(`<li data-provider="${m.provider}"><span class="team-dot" aria-hidden="true"></span>
+      <select aria-label="AI ${i + 1}">${Object.entries(TEAM_PROVIDERS).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>
+      <input aria-label="Model for AI ${i + 1}" placeholder="Default model" spellcheck="false" maxlength="64" />
+      <button type="button" class="team-remove" aria-label="Remove AI ${i + 1}" title="Remove">×</button></li>`);
+    const [select, input, remove] = li.querySelectorAll('select, input, button');
+    select.value = m.provider;
+    input.value = m.model;
+    remove.disabled = setupTeam.length <= TEAM_MIN;
+    select.addEventListener('change', () => { m.provider = select.value; teamChanged(true); });
+    input.addEventListener('input', () => { m.model = input.value; teamChanged(false); });
+    remove.addEventListener('click', () => { setupTeam.splice(i, 1); teamChanged(true); });
+    return li;
+  }));
+  $('#teamAddBtn').disabled = setupTeam.length >= TEAM_MAX;
+  renderLeadOptions();
+}
+
+// Lead options follow the team; keep the chosen lead when it's still on the team.
+function renderLeadOptions() {
+  const select = $('#setup').lead;
+  const keep = select.value;
+  const members = setupTeamMembers();
+  select.replaceChildren(...members.map((m) => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = m.name;
+    return opt;
+  }));
+  select.value = members.some((m) => m.id === keep) ? keep : members[0].id;
+}
+
+function teamChanged(rerender) {
+  try { localStorage.setItem('mr.team', JSON.stringify(setupTeam)); } catch { /* optional */ }
+  if (rerender) renderTeamPicker(); else renderLeadOptions();
+}
+
+$('#teamAddBtn').addEventListener('click', () => {
+  if (setupTeam.length >= TEAM_MAX) return;
+  setupTeam.push({ provider: 'claude', model: '' });
+  teamChanged(true);
+});
+renderTeamPicker();
+
 // Start a meeting from the setup panel's settings, with a goal and/or a chat message.
 async function startMeeting({ message, images } = {}) {
   const first = $('#sayTo').value || undefined;
@@ -626,8 +698,11 @@ async function startMeeting({ message, images } = {}) {
   }
   const f = $('#setup');
   $('#setupError').textContent = '';
+  const team = setupTeamMembers();
+  const bad = team.find((m) => m.model && !MODEL_OK.test(m.model));
+  if (bad) throw new Error(`Model names can only use letters, digits and . : - _ [ ] (check "${bad.model}").`);
   await api('start', {
-    project: f.project.value, goal: f.goal.value, message, images,
+    project: f.project.value, goal: f.goal.value, message, images, team,
     first, lead: f.lead.value,
     maxTurns: Number(f.maxTurns.value), checkpoint: f.checkpoint.checked,
     autoExtend: f.autoExtend.checked, waitForUser: f.waitForUser.checked,

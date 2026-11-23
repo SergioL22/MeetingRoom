@@ -80,6 +80,11 @@
         <label>Goal <span class="optional">(optional)</span>
           <textarea name="goal" rows="4" placeholder="A task for them to work on, e.g. Block remote images in emails by default, with a 'Load images' button per message. Leave empty to just chat."></textarea>
         </label>
+        <fieldset class="team-picker">
+          <legend>Team <span class="optional">(2 to 4 AIs, in turn order)</span></legend>
+          <ol id="teamList"></ol>
+          <button type="button" class="team-add" id="teamAddBtn">+ Add AI</button>
+        </fieldset>
         <div class="row">
           <label>Lead
             <select name="lead">

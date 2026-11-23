@@ -246,6 +246,23 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .live-settings label.inline { align-items: center; justify-content: space-between; color: var(--muted); }
 .live-settings input[type="number"] { width: 72px; padding: 6px 8px; }
 .setup .error:empty, .live-settings .hint:empty { display: none; }
+/* team picker: one compact row per AI (provider · model · remove) */
+.team-picker { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+.team-picker legend { padding: 0; margin-bottom: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.team-picker ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.team-picker li { display: grid; grid-template-columns: 6px minmax(0, 1fr) minmax(0, 1.2fr) 32px; gap: 6px; align-items: center; }
+.team-picker .team-dot { width: 6px; height: 24px; border-radius: 3px; background: var(--claude); }
+.team-picker li[data-provider="codex"] .team-dot { background: var(--codex); }
+.setup .team-picker select, .setup .team-picker input { margin-top: 0; padding: 6px 8px; }
+.team-picker .team-remove, .team-picker .team-add {
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent;
+  color: var(--muted); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+}
+.team-picker .team-remove { height: 32px; padding: 0; font-size: 16px; line-height: 1; }
+.team-picker .team-add { width: 100%; padding: 6px 10px; border-style: dashed; }
+.team-picker .team-remove:hover:not(:disabled), .team-picker .team-add:hover:not(:disabled) { border-color: var(--line-hover); color: var(--text); }
+.team-picker button:disabled { opacity: .4; cursor: default; }
+.team-picker button:focus-visible { outline: none; box-shadow: var(--focus); }
 .hint.left { text-align: left; }
 .optional { color: var(--muted); font-weight: 400; }
 .hint { font-size: var(--fs-sm); color: var(--muted); margin: 8px 0 0; text-align: center; }
