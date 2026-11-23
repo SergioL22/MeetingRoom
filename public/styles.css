@@ -192,7 +192,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   color: var(--bg);
 }
 .info { min-width: 0; }
-.name { font-weight: 600; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
 .vendor { color: var(--muted); font-weight: 400; font-size: var(--fs-sm); margin-left: 4px; }
 .role { color: var(--muted); font-size: var(--fs-sm); }
 .state { font-size: var(--fs-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -448,7 +448,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   border: 1px solid var(--field-line); background: var(--panel);
 }
 .composer select {
-  min-width: 0; padding: 8px 10px; border: 1px solid var(--field-line);
+  min-width: 0; max-width: min(16rem, 38vw); padding: 8px 10px; border: 1px solid var(--field-line);
   background: var(--panel);
 }
 .composer > button { padding-inline: 16px; }

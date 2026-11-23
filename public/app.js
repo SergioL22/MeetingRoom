@@ -2,7 +2,10 @@ const TOKEN = document.querySelector('meta[name="room-token"]').content;
 const $ = (s) => document.querySelector(s);
 const NAMES = { claude: 'Claude', codex: 'Codex', user: 'You' };
 const LETTER = { claude: 'C', codex: 'G', user: 'You' };
-const PARTICIPANTS = ['claude', 'codex'];
+const PROVIDERS = { claude: 'Anthropic', codex: 'OpenAI' };
+const DEFAULT_TEAM = Object.keys(PROVIDERS).map((provider) => ({
+  id: provider, provider, name: NAMES[provider],
+}));
 
 // Whimsical words for what an agent is up to. Shown in the "working" labels;
 // the step list underneath keeps the plain facts ("read app.js", "ran: ...").
@@ -29,6 +32,20 @@ let roomMode = 'build';
 let receivedSnapshot = false;
 const modeOf = (record) => record?.mode === 'chat' ? 'chat' : 'build';
 const isCurrentRoom = () => Boolean(state.config) && modeOf(state.config) === roomMode;
+
+function activeTeam() {
+  return state.config?.team || DEFAULT_TEAM;
+}
+
+function nameOf(id) {
+  return activeTeam().find((member) => member.id === id)?.name
+    || (!state.config?.team && state.agents?.[id]?.name) || NAMES[id] || id;
+}
+
+function nextMember(id) {
+  const team = activeTeam();
+  return team[(team.findIndex((member) => member.id === id) + 1) % team.length].id;
+}
 let openActivity = null; // { who, el, list, count } for the turn in progress
 let turnFileSummary = null;
 let meetingsRequest = 0;
@@ -108,7 +125,7 @@ function connect() {
       if (wasCurrent !== isCurrentRoom() || !isCurrentRoom()) renderAll();
       else renderChrome();
     }
-    else if (ev.type === 'usage' && PARTICIPANTS.includes(ev.who)) {
+    else if (ev.type === 'usage' && Object.hasOwn(PROVIDERS, ev.who)) {
       state.usage ??= {};
       state.usage[ev.who] = ev.usage;
       renderUsage(ev.who);
@@ -374,7 +391,7 @@ function closeActivity() {
   if (!openActivity) return;
   const { el: box, count } = openActivity;
   box.querySelector('.spinner')?.remove();
-  box.querySelector('.label').textContent = `${NAMES[openActivity.who]}'s actions`;
+  box.querySelector('.label').textContent = `${nameOf(openActivity.who)}'s actions`;
   box.querySelector('.count').textContent = `${count} step${count === 1 ? '' : 's'}`;
   box.open = false;
   box.querySelectorAll('.live').forEach((li) => li.classList.remove('live'));
@@ -388,7 +405,7 @@ function renderEntry(e, live) {
 
   switch (e.kind) {
     case 'user': {
-      const recipient = e.queuedFor === 'claude' || e.queuedFor === 'codex' ? NAMES[e.queuedFor] : '';
+      const recipient = nameOf(e.queuedFor);
       const queuedNote = e.queued
         ? `<span class="queued-note">${recipient ? `Queued for ${esc(recipient)}` : 'Queued for the next turn'}</span>`
         : '';
@@ -399,7 +416,7 @@ function renderEntry(e, live) {
 
     case 'turn': {
       closeActivity();
-      const divider = el(`<div class="turn-divider"><span>${esc(NAMES[e.who])} · ${esc(e.text)}<span class="turn-file-summary"></span></span></div>`);
+      const divider = el(`<div class="turn-divider"><span>${esc(nameOf(e.who))} · ${esc(e.text)}<span class="turn-file-summary"></span></span></div>`);
       t.append(divider);
       turnFileSummary = divider.querySelector('.turn-file-summary');
       if (e.rawLog) {
@@ -409,7 +426,7 @@ function renderEntry(e, live) {
       }
       {
         const box = el(`<details class="activity" open><summary><span class="spinner"></span>
-          <span class="label">${esc(NAMES[e.who])} is ${quirkyVerb().toLowerCase()}…</span><span class="count"></span></summary><ol></ol></details>`);
+          <span class="label">${esc(nameOf(e.who))} is ${quirkyVerb().toLowerCase()}…</span><span class="count"></span></summary><ol></ol></details>`);
         t.append(box);
         openActivity = { who: e.who, el: box, list: box.querySelector('ol'), count: 0 };
         if (!live) { /* replay: closed when its message arrives */ }
@@ -425,7 +442,7 @@ function renderEntry(e, live) {
       openActivity.el.querySelector('.count').textContent = `${openActivity.count} step${openActivity.count === 1 ? '' : 's'}`;
       if (live) {
         const verb = quirkyVerb(e.text);
-        openActivity.el.querySelector('.label').textContent = `${NAMES[e.who]} is ${verb.toLowerCase()}…`;
+        openActivity.el.querySelector('.label').textContent = `${nameOf(e.who)} is ${verb.toLowerCase()}…`;
         setPersonState(e.who, `${verb}…`, true, e.text); // hover shows the real step
       }
       break;
@@ -433,9 +450,10 @@ function renderEntry(e, live) {
     case 'message': {
       closeActivity();
       const { body, handoff } = splitHandoff(e.text);
-      t.append(el(`<div class="entry ${e.who}"><div class="avatar small ${e.who}">${LETTER[e.who]}</div><div class="body">
-        <div class="who">${esc(NAMES[e.who])}<time>${timeOf(e.time)}</time></div>
-        <div class="bubble">${markdown(body)}${handoff ? `<div class="handoff"><b>${handoff.kind === 'DONE' ? '✓ Done' : `→ Next for ${esc(NAMES[e.who === 'claude' ? 'codex' : 'claude'])}`}:</b> ${inline(handoff.text)}</div>` : ''}</div>
+      const provider = activeTeam().find((member) => member.id === e.who)?.provider;
+      t.append(el(`<div class="entry ${provider || ''}"><div class="avatar small ${provider || ''}">${LETTER[provider] || '?'}</div><div class="body">
+        <div class="who">${esc(nameOf(e.who))}<time>${timeOf(e.time)}</time></div>
+        <div class="bubble">${markdown(body)}${handoff ? `<div class="handoff"><b>${handoff.kind === 'DONE' ? '✓ Done' : `→ Next for ${esc(nameOf(nextMember(e.who)))}`}:</b> ${inline(handoff.text)}</div>` : ''}</div>
         </div></div>`));
       break;
     }
@@ -447,7 +465,7 @@ function renderEntry(e, live) {
         turnFileSummary.textContent = ` · ${count} file${count === 1 ? '' : 's'} changed`;
       }
       if (e.empty) { t.append(el(`<div class="diff empty">No file changes this turn.</div>`)); break; }
-      t.append(el(`<details class="diff"><summary>📝 <strong>${e.files.length} file${e.files.length === 1 ? '' : 's'} changed</strong> by ${esc(NAMES[e.who])}
+      t.append(el(`<details class="diff"><summary>📝 <strong>${e.files.length} file${e.files.length === 1 ? '' : 's'} changed</strong> by ${esc(nameOf(e.who))}
         <span class="sha" title="Git checkpoint. Undo with: git revert ${esc(e.sha)}">checkpoint ${esc(e.sha)}</span></summary>
         <div class="files">${e.files.map(esc).join(' · ')}</div><pre>${renderPatch(e.patch)}</pre></details>`));
       break;
@@ -474,9 +492,58 @@ function renderPatch(patch) {
 
 function setPersonState(who, text, working, title = text) {
   const s = $(`#state-${who}`);
+  if (!s) return;
   s.textContent = text;
   s.title = title;
   s.classList.toggle('working', working);
+}
+
+let shownTeamKey;
+
+function visibleTeam() {
+  if (isCurrentRoom()) return activeTeam();
+  return roomMode === 'build' ? setupTeamMembers() : DEFAULT_TEAM;
+}
+
+function selectedRecipient() {
+  const id = $('#sayTo').value;
+  return visibleTeam().some((member) => member.id === id) ? id : undefined;
+}
+
+function renderTeamControls(team) {
+  const key = JSON.stringify(team);
+  if (key === shownTeamKey) return;
+  shownTeamKey = key;
+
+  // Keep the fixed provider hooks for the desktop menu and older markup.
+  const absent = DEFAULT_TEAM.filter(({ id }) => !team.some((member) => member.id === id));
+  const people = $('.people');
+  const user = people.lastElementChild;
+  people.querySelectorAll('.person[id]').forEach((card) => card.remove());
+  for (const { id, provider, name } of [...team, ...absent]) {
+    const card = el(`<div class="person ${provider}-glow" id="person-${id}" data-provider="${provider}">
+      <div class="avatar ${provider}">${LETTER[provider]}</div>
+      <div class="info">
+        <div class="name">${esc(name)} <span class="vendor">${PROVIDERS[provider]}</span></div>
+        <div class="role" id="role-${id}"></div>
+        <div class="state" id="state-${id}">Waiting</div>
+        <div class="person-usage" id="usage-${id}"></div>
+      </div>
+    </div>`);
+    card.classList.toggle('hidden', absent.some((member) => member.id === id));
+    user.before(card);
+  }
+
+  const select = $('#sayTo');
+  const selected = select.value;
+  select.length = 1;
+  for (const { id, name } of [...team, ...absent]) {
+    const option = new Option(name, id);
+    option.hidden = option.disabled = absent.some((member) => member.id === id);
+    select.add(option);
+  }
+  select.value = team.some(({ id }) => id === selected) ? selected : '';
+  for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
 }
 
 function renderChrome() {
@@ -485,12 +552,14 @@ function renderChrome() {
   const chat = roomMode === 'chat';
   const blocked = status === 'running' && !has;
   const visibleStatus = has ? status : 'idle';
+  const team = visibleTeam();
+  renderTeamControls(team);
   let queuedFor = null;
   if (status === 'running') {
     for (let i = state.timeline.length - 1; i >= 0; i--) {
       const entry = state.timeline[i];
       if (entry.kind === 'turn') break;
-      if (entry.queued && PARTICIPANTS.includes(entry.queuedFor)) {
+      if (entry.queued && team.some(({ id }) => id === entry.queuedFor)) {
         queuedFor = entry.queuedFor;
         break;
       }
@@ -498,7 +567,7 @@ function renderChrome() {
   }
   const next = queuedFor || state.next;
   const pill = $('#statusPill');
-  pill.textContent = has && status === 'running' && speaking ? `${NAMES[speaking]} is working` : visibleStatus;
+  pill.textContent = has && status === 'running' && speaking ? `${nameOf(speaking)} is working` : visibleStatus;
   pill.className = `pill ${visibleStatus}`;
   for (const button of document.querySelectorAll('[data-room-mode]')) {
     button.setAttribute('aria-pressed', String(button.dataset.roomMode === roomMode));
@@ -529,13 +598,12 @@ function renderChrome() {
       ? `They keep going in rounds of ${config.roundSize} until you press Pause or Stop${config.goal ? ', or the goal is done' : ''}.`
       : `They stop after turn ${config.maxTurns}. Press Continue for ${config.roundSize} more.`;
   }
-  for (const who of ['claude', 'codex']) {
+  for (const { id: who } of team) {
     const role = has && !chat ? (config.lead === who ? 'Lead' : 'Collaborator') : '';
     $(`#role-${who}`).textContent = has && queuedFor === who && speaking === who ? [role, 'Up next'].filter(Boolean).join(' · ') : role;
     const card = $(`#person-${who}`);
     const isSpeaking = has && status === 'running' && speaking === who;
     card.classList.toggle('speaking', isSpeaking);
-    card.classList.toggle(`${who}-glow`, isSpeaking);
     if (isSpeaking) {
       const st = $(`#state-${who}`);
       if (!st.classList.contains('working')) { st.innerHTML = `<span class="dots">${quirkyVerb()}</span>`; st.classList.add('working'); }
@@ -563,7 +631,9 @@ function renderUsage(who) {
     const { input, output } = usage.tokens;
     parts.push(`Last turn (${input.toLocaleString()} input / ${output.toLocaleString()} output tokens)`);
   }
-  $(`#usage-${who}`).textContent = parts.join(' · ');
+  for (const line of document.querySelectorAll(`.person[data-provider="${who}"] .person-usage`)) {
+    line.textContent = parts.join(' · ');
+  }
 }
 
 // Show/hide a turn's raw CLI output in a panel right under its divider.
@@ -600,7 +670,7 @@ function renderAll() {
   for (const e of entries) renderEntry(e, false);
   if (state.status !== 'running') closeActivity();
   renderChrome();
-  for (const who of PARTICIPANTS) renderUsage(who);
+  for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
   scrollDown(true);
 }
 
@@ -680,6 +750,7 @@ function renderLeadOptions() {
 function teamChanged(rerender) {
   try { localStorage.setItem('mr.team', JSON.stringify(setupTeam)); } catch { /* optional */ }
   if (rerender) renderTeamPicker(); else renderLeadOptions();
+  renderChrome();
 }
 
 $('#teamAddBtn').addEventListener('click', () => {
@@ -688,10 +759,11 @@ $('#teamAddBtn').addEventListener('click', () => {
   teamChanged(true);
 });
 renderTeamPicker();
+renderTeamControls(visibleTeam());
 
 // Start a meeting from the setup panel's settings, with a goal and/or a chat message.
 async function startMeeting({ message, images } = {}) {
-  const first = $('#sayTo').value || undefined;
+  const first = selectedRecipient();
   if (roomMode === 'chat') {
     await api('start', { mode: 'chat', message, images, first });
     return;
@@ -810,7 +882,7 @@ $('#composer').addEventListener('submit', async (e) => {
   updateAttachmentPreviews();
   try {
     if (!isCurrentRoom()) await startMeeting({ message: text, images });
-    else await api('say', { text, images, to: $('#sayTo').value || undefined });
+    else await api('say', { text, images, to: selectedRecipient() });
     input.value = '';
     pastedImages = [];
     autosize();
@@ -849,7 +921,7 @@ $('#stopBtn').addEventListener('click', async () => {
   userHalted = true;
   api('stop').catch((e) => alert(e.message));
 });
-$('#continueBtn').addEventListener('click', () => api('continue', { to: $('#sayTo').value || undefined }).catch((e) => alert(e.message)));
+$('#continueBtn').addEventListener('click', () => api('continue', { to: selectedRecipient() }).catch((e) => alert(e.message)));
 $('#newBtn').addEventListener('click', () => api('new').catch((e) => alert(e.message)));
 
 (async function init() {
