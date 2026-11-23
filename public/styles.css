@@ -250,10 +250,18 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .team-picker { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
 .team-picker legend { padding: 0; margin-bottom: 6px; font-size: var(--fs-sm); color: var(--muted); }
 .team-picker ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
-.team-picker li { display: grid; grid-template-columns: 6px minmax(0, 1fr) minmax(0, 1.2fr) 32px; gap: 6px; align-items: center; }
-.team-picker .team-dot { width: 6px; height: 24px; border-radius: 3px; background: var(--claude); }
-.team-picker li[data-provider="codex"] .team-dot { background: var(--codex); }
-.setup .team-picker select, .setup .team-picker input { margin-top: 0; padding: 6px 8px; }
+/* provider stays just wide enough for "Claude ▾"; the model box takes the rest */
+.team-picker li {
+  display: grid; grid-template-columns: minmax(84px, 7rem) minmax(0, 1fr) 32px; gap: 6px; align-items: center;
+}
+/* provider colour sits on the select's left edge instead of costing a grid column */
+.team-picker .team-dot { display: none; }
+.setup .team-picker :is(select, input), .team-picker .team-remove { height: 32px; }
+.setup .team-picker select, .setup .team-picker input { margin-top: 0; padding: 0 8px; line-height: 30px; }
+.setup .team-picker select { border-left: 3px solid var(--claude); padding-left: 7px; }
+.setup .team-picker li[data-provider="codex"] select { border-left-color: var(--codex); }
+.setup .team-picker input { text-overflow: ellipsis; }
+.setup .team-picker input::placeholder { color: var(--muted); opacity: .8; }
 .team-picker .team-remove, .team-picker .team-add {
   border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent;
   color: var(--muted); font: inherit; font-size: var(--fs-sm); cursor: pointer;
