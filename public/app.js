@@ -637,22 +637,36 @@ const limitNames = { five_hour: '5-hour', seven_day: 'Weekly', seven_day_sonnet:
 
 function renderUsage(who) {
   const usage = state.usage?.[who];
-  const parts = Object.values(usage?.limits ?? {}).map(({ window, status, usedPercent, resetsAt }) => {
+  const limits = Object.values(usage?.limits ?? {}).map(({ window, status, usedPercent, resetsAt }) => {
     const name = Object.hasOwn(limitNames, window) ? limitNames[window] : window.replaceAll('_', ' ');
     const used = Number.isFinite(usedPercent) ? `${Math.floor(usedPercent)}% used` : status?.replaceAll('_', ' ') || 'Limit unavailable';
     const reset = new Date(resetsAt * 1000);
     const resetLabel = resetsAt && Number.isFinite(reset.getTime())
       ? `, resets ${reset.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
       : '';
-    return `${name} ${used}${resetLabel}`;
+    return { name, label: `${name} ${used}${resetLabel}`, usedPercent };
   });
-  if (!parts.length) parts.push('Limit unavailable');
-  if (usage?.tokens) {
-    const { input, output } = usage.tokens;
-    parts.push(`Last turn (${input.toLocaleString()} input / ${output.toLocaleString()} output tokens)`);
-  }
   for (const line of document.querySelectorAll(`.person[data-provider="${who}"] .person-usage`)) {
-    line.textContent = parts.join(' · ');
+    line.replaceChildren();
+    for (const { name, label, usedPercent } of limits) {
+      const row = el('<div class="usage-limit"><span></span></div>');
+      row.firstElementChild.textContent = label;
+      if (Number.isFinite(usedPercent)) {
+        const meter = document.createElement('meter');
+        meter.max = 100;
+        meter.value = Math.max(0, Math.min(100, usedPercent));
+        meter.setAttribute('aria-label', `${name} usage`);
+        row.append(meter);
+      }
+      line.append(row);
+    }
+    if (!limits.length) line.append(el('<div>Limit unavailable</div>'));
+    if (usage?.tokens) {
+      const { input, output } = usage.tokens;
+      const lastTurn = document.createElement('div');
+      lastTurn.textContent = `Last turn (${input.toLocaleString()} input / ${output.toLocaleString()} output tokens)`;
+      line.append(lastTurn);
+    }
   }
 }
 
