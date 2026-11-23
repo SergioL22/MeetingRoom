@@ -500,6 +500,7 @@ function setPersonState(who, text, working, title = text) {
 
 let shownTeamKey;
 let shownSetupRows;
+const teamNameList = new Intl.ListFormat('en', { type: 'conjunction' });
 
 function visibleTeam() {
   if (isCurrentRoom()) return activeTeam();
@@ -512,8 +513,8 @@ function selectedRecipient() {
 }
 
 function renderTeamControls(team) {
-  const choosingBuildTeam = !isCurrentRoom(); // the setup picker's team, in Build or Chat
-  const key = JSON.stringify([choosingBuildTeam, team]);
+  const choosingTeam = !isCurrentRoom();
+  const key = JSON.stringify([choosingTeam, team]);
   if (key === shownTeamKey) return;
   shownTeamKey = key;
 
@@ -540,14 +541,14 @@ function renderTeamControls(team) {
   const selected = select.value;
   // Read the previous option's row so desktop shortcuts that set .value also work.
   const selectedRow = shownSetupRows?.[select.selectedIndex - 1];
-  shownSetupRows = choosingBuildTeam ? [...setupTeam] : undefined;
+  shownSetupRows = choosingTeam ? [...setupTeam] : undefined;
   select.length = 1;
   for (const { id, name } of [...team, ...absent]) {
     const option = new Option(name, id);
     option.hidden = option.disabled = absent.some((member) => member.id === id);
     select.add(option);
   }
-  select.value = selectedRow && choosingBuildTeam
+  select.value = selectedRow && choosingTeam
     ? team[setupTeam.indexOf(selectedRow)]?.id ?? ''
     : team.some(({ id }) => id === selected) ? selected : '';
   for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
@@ -561,6 +562,8 @@ function renderChrome() {
   const visibleStatus = has ? status : 'idle';
   const team = visibleTeam();
   renderTeamControls(team);
+  const chatHeading = $('#emptyChatHeading');
+  if (chatHeading) chatHeading.textContent = `Chat with ${teamNameList.format(team.map(({ name }) => name))}`;
   let queuedFor = null;
   if (status === 'running') {
     for (let i = state.timeline.length - 1; i >= 0; i--) {
@@ -674,7 +677,7 @@ function renderAll() {
     t.append(el(`<div class="empty" id="emptyState"><h1>${otherRoom} is running</h1>
       <p>Switch to ${otherRoom} to follow the conversation or wait for the current run to finish.</p></div>`));
   } else if (!entries.length && roomMode === 'chat') {
-    t.append(el('<div class="empty" id="emptyState"><h1>Chat with Claude and Codex</h1><p>Send a message to start a conversation.</p></div>'));
+    t.append(el('<div class="empty" id="emptyState"><h1 id="emptyChatHeading"></h1><p>Send a message to start a conversation.</p></div>'));
   } else if (!entries.length) {
     t.append(el(`<div class="empty" id="emptyState"><div class="empty-icon">◎</div><h1>Claude and ChatGPT, working together</h1>
       <p>Say hello in the box below to start chatting, or give them a goal on the left. You'll see every message, action and code change here as it happens.</p></div>`));
@@ -699,7 +702,7 @@ for (const button of document.querySelectorAll('[data-room-mode]')) {
   button.addEventListener('click', () => selectRoomMode(button.dataset.roomMode));
 }
 
-// ---- setup team picker (Build tab) ----------------------------------------------
+// ---- shared setup team picker ------------------------------------------------
 // Rows of { provider, model }. Ids mirror lib/room.js normalizeTeam(): the first of a
 // provider is "<provider>", later ones "<provider>-2", "-3"…, so the default team
 // stays claude/codex and the Lead select can reference members before the start.
