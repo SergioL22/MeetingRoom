@@ -72,6 +72,16 @@
         <p class="hint left" id="liveHint"></p>
       </section>
 
+      <!-- Applies to every meeting; saved in sessions/prefs.json. -->
+      <section class="live-settings usage-guard" id="usageGuard">
+        <h2>Claude weekly limit</h2>
+        <label class="check"><input type="checkbox" id="weeklyStopOn" /> Pause meetings before Claude's weekly limit runs out</label>
+        <label class="inline" for="weeklyStopPct">Pause when weekly usage reaches
+          <span class="pct-field"><input id="weeklyStopPct" type="number" min="1" max="100" step="1" />%</span>
+        </label>
+        <p class="hint left" id="weeklyStopHint"></p>
+      </section>
+
       <!-- Chat setup: renderChrome() moves the shared .team-picker in here on the Chat tab. -->
       <section id="chatSetup" class="setup hidden" aria-labelledby="chatSetupHeading">
         <h2 id="chatSetupHeading">Start a chat</h2>

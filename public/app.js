@@ -129,6 +129,12 @@ function connect() {
       state.usage ??= {};
       state.usage[ev.who] = ev.usage;
       renderUsage(ev.who);
+      if (ev.who === 'claude') renderPrefs();
+    }
+    else if (ev.type === 'prefs') {
+      state.prefs = ev.prefs;
+      renderPrefs();
+      renderUsage('claude');
     }
     if (ev.type === 'snapshot' || ev.type === 'status') {
       updateMeetingButtons();
@@ -644,7 +650,10 @@ function renderUsage(who) {
     const resetLabel = resetsAt && Number.isFinite(reset.getTime())
       ? `, resets ${reset.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
       : '';
-    return { name, label: `${name} ${used}${resetLabel}`, usedPercent };
+    // Show the user's own stop point on Claude's weekly meter.
+    const stopAt = who === 'claude' && window === 'seven_day' ? state.prefs?.weeklyStopPercent : null;
+    const stopLabel = stopAt != null ? ` · pauses at ${stopAt}%` : '';
+    return { name, label: `${name} ${used}${resetLabel}${stopLabel}`, usedPercent };
   });
   for (const line of document.querySelectorAll(`.person[data-provider="${who}"] .person-usage`)) {
     line.replaceChildren();
@@ -669,6 +678,35 @@ function renderUsage(who) {
     }
   }
 }
+
+// "Claude weekly limit" section: the user's stop point (applies to every meeting).
+function renderPrefs() {
+  const stopAt = state.prefs?.weeklyStopPercent ?? null;
+  const on = stopAt != null;
+  const box = $('#weeklyStopPct');
+  $('#weeklyStopOn').checked = on;
+  box.disabled = !on;
+  if (document.activeElement !== box) box.value = on ? stopAt : (box.value || 65);
+  const week = state.usage?.claude?.limits?.seven_day;
+  const usedNow = Number.isFinite(week?.usedPercent) ? Math.floor(week.usedPercent) : null;
+  $('#weeklyStopHint').textContent = !on
+    ? 'Off: meetings keep going until Anthropic\'s own weekly limit stops Claude.'
+    : usedNow == null
+      ? `Claude's weekly usage shows up after its next turn. Meetings pause once it reaches ${stopAt}%.`
+      : usedNow >= stopAt
+        ? `Claude is at ${usedNow}% this week, at or past your ${stopAt}% stop point, so meetings are paused. Raise the number to keep going.`
+        : `Claude is at ${usedNow}% this week. Meetings pause at ${stopAt}%.`;
+}
+
+const savePrefs = (body) => api('prefs', body).catch((e) => { alert(e.message); renderPrefs(); });
+$('#weeklyStopOn').addEventListener('change', (e) => {
+  savePrefs({ weeklyStopPercent: e.target.checked ? Number($('#weeklyStopPct').value) || 65 : null });
+});
+$('#weeklyStopPct').addEventListener('change', (e) => {
+  const n = Math.round(Number(e.target.value));
+  if (!Number.isFinite(n) || n < 1 || n > 100) { alert('Pick a whole number from 1 to 100.'); renderPrefs(); return; }
+  savePrefs({ weeklyStopPercent: n });
+});
 
 // Show/hide a turn's raw CLI output in a panel right under its divider.
 async function toggleRawLog(divider, btn, rawLog) {
@@ -705,6 +743,7 @@ function renderAll() {
   if (state.status !== 'running') closeActivity();
   renderChrome();
   for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
+  renderPrefs();
   scrollDown(true);
 }
 

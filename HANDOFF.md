@@ -15,7 +15,7 @@ Meeting Room is the app you're running in right now: a local Electron + Node app
 ## UI work: what you must NOT break
 The page code (`public/app.js`) and the menu bar (`menu.js`) find elements by **id**. Restyle and rearrange freely, but **keep every one of these ids** (on an element of the same kind, e.g. a `<textarea>` stays a textarea):
 
-`setup` (form, with fields named `project`, `goal`, `lead`, `maxTurns`, `autoExtend`, `waitForUser`, `checkpoint`), `setupError`, `tools`, `timeline`, `emptyState`, `composer` (form), `say` (textarea), `sayTo` (select with values `""`, `claude`, `codex`), `statusPill`, `projectLabel`, `pauseBtn`, `stopBtn`, `continueBtn`, `newBtn`, `progress`, `turnLabel`, `turnMax`, `turnFill`, `liveSettings`, `liveRound`, `liveAuto`, `liveWait`, `liveHint`, `person-claude`, `person-codex`, `role-claude`, `role-codex`, `state-claude`, `state-codex`.
+`usageGuard`, `weeklyStopOn`, `weeklyStopPct`, `weeklyStopHint` (the "Claude weekly limit" section), `setup` (form, with fields named `project`, `goal`, `lead`, `maxTurns`, `autoExtend`, `waitForUser`, `checkpoint`), `setupError`, `tools`, `timeline`, `emptyState`, `composer` (form), `say` (textarea), `sayTo` (select with values `""`, `claude`, `codex`), `statusPill`, `projectLabel`, `pauseBtn`, `stopBtn`, `continueBtn`, `newBtn`, `progress`, `turnLabel`, `turnMax`, `turnFill`, `liveSettings`, `liveRound`, `liveAuto`, `liveWait`, `liveHint`, `person-claude`, `person-codex`, `role-claude`, `role-codex`, `state-claude`, `state-codex`.
 
 Also keep:
 - `<meta name="room-token" content="__ROOM_TOKEN__">` in `index.html`: the server swaps in a security token. Without it, nothing works.

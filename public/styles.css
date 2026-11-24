@@ -261,6 +261,9 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 .live-settings label.inline { align-items: center; justify-content: space-between; color: var(--muted); }
 .live-settings input[type="number"] { width: 72px; padding: 6px 8px; }
+.usage-guard .pct-field { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--text); }
+.usage-guard input[type="number"] { width: 64px; }
+.usage-guard input:disabled { opacity: .5; }
 .setup .error:empty, .live-settings .hint:empty { display: none; }
 /* team picker: one compact row per AI (provider · model · remove) */
 .team-picker { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
