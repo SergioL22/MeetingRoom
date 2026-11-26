@@ -773,6 +773,30 @@ for (const button of document.querySelectorAll('[data-room-mode]')) {
 const TEAM_MIN = 2, TEAM_MAX = 4;
 const TEAM_PROVIDERS = { claude: 'Claude', codex: 'Codex' };
 const MODEL_OK = /^[\w.:[\]-]{1,64}$/; // same rule as lib/agents.js MODEL_RE
+// Model menu per provider: [CLI model id, label]. "" = the CLI's own default; CUSTOM
+// reveals a text box for any other id. Codex ids come from the Codex CLI's model list
+// (~/.codex/models_cache.json, visible models), Claude ids from the current Claude family.
+const CUSTOM_MODEL = '__custom__';
+const TEAM_MODELS = {
+  claude: [
+    ['claude-opus-5-5', 'Opus 5.5'],
+    ['claude-sonnet-5-5', 'Sonnet 5.5'],
+    ['claude-haiku-5-5', 'Haiku 5.5'],
+    ['claude-fable-5-2', 'Fable 5.2'],
+  ],
+  codex: [
+    ['gpt-6.2-sol', 'GPT-6.2 Sol'],
+    ['gpt-6.2-astra', 'GPT-6.2 Astra'],
+    ['gpt-6.1-sol', 'GPT-6.1 Sol'],
+    ['gpt-6.1-terra', 'GPT-6.1 Terra'],
+    ['gpt-6-sol', 'GPT-6 Sol'],
+    ['gpt-6-astra', 'GPT-6 Astra'],
+    ['gpt-6-luna', 'GPT-6 Luna'],
+    ['gpt-5.6-sol', 'GPT-5.6 Sol'],
+    ['gpt-5.6-terra', 'GPT-5.6 Terra'],
+    ['gpt-5.6-luna', 'GPT-5.6 Luna'],
+  ],
+};
 let setupTeam = [{ provider: 'claude', model: '' }, { provider: 'codex', model: '' }];
 try {
   const saved = JSON.parse(localStorage.getItem('mr.team') || 'null');
@@ -788,8 +812,14 @@ function setupTeamMembers() {
     counts[provider] = (counts[provider] || 0) + 1;
     const id = counts[provider] === 1 ? provider : `${provider}-${counts[provider]}`;
     const m = model.trim();
-    return { id, provider, model: m || null, name: m ? `${TEAM_PROVIDERS[provider]} (${m})` : TEAM_PROVIDERS[provider] };
+    const label = TEAM_MODELS[provider]?.find(([v]) => v === m)?.[1] || m;
+    return { id, provider, model: m || null, name: m ? `${TEAM_PROVIDERS[provider]} (${label})` : TEAM_PROVIDERS[provider] };
   });
+}
+
+function modelOptions(provider) {
+  return [['', 'Default model'], ...(TEAM_MODELS[provider] || []), [CUSTOM_MODEL, 'Other…']]
+    .map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
 }
 
 function renderTeamPicker() {
@@ -797,13 +827,32 @@ function renderTeamPicker() {
   list.replaceChildren(...setupTeam.map((m, i) => {
     const li = el(`<li data-provider="${m.provider}"><span class="team-dot" aria-hidden="true"></span>
       <select aria-label="AI ${i + 1}">${Object.entries(TEAM_PROVIDERS).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>
-      <input aria-label="Model for AI ${i + 1}" placeholder="Default model" spellcheck="false" maxlength="64" />
-      <button type="button" class="team-remove" aria-label="Remove AI ${i + 1}" title="Remove">×</button></li>`);
-    const [select, input, remove] = li.querySelectorAll('select, input, button');
+      <select class="team-model" aria-label="Model for AI ${i + 1}">${modelOptions(m.provider)}</select>
+      <button type="button" class="team-remove" aria-label="Remove AI ${i + 1}" title="Remove">×</button>
+      <input class="team-custom hidden" aria-label="Custom model for AI ${i + 1}" placeholder="Model id, e.g. claude-opus-5-5" spellcheck="false" maxlength="64" /></li>`);
+    const [select, modelSelect] = li.querySelectorAll('select');
+    const remove = li.querySelector('.team-remove');
+    const input = li.querySelector('.team-custom');
+    const known = (TEAM_MODELS[m.provider] || []).some(([v]) => v === m.model.trim());
+    const custom = m.custom || (m.model.trim() !== '' && !known);
     select.value = m.provider;
-    input.value = m.model;
+    modelSelect.value = custom ? CUSTOM_MODEL : m.model.trim();
+    input.value = custom ? m.model : '';
+    input.classList.toggle('hidden', !custom);
     remove.disabled = setupTeam.length <= TEAM_MIN;
-    select.addEventListener('change', () => { m.provider = select.value; teamChanged(true); });
+    select.addEventListener('change', () => {
+      m.provider = select.value;
+      m.model = ''; m.custom = false; // another provider's model id wouldn't work
+      teamChanged(true);
+    });
+    modelSelect.addEventListener('change', () => {
+      m.custom = modelSelect.value === CUSTOM_MODEL;
+      m.model = m.custom ? '' : modelSelect.value;
+      input.value = '';
+      input.classList.toggle('hidden', !m.custom);
+      if (m.custom) input.focus();
+      teamChanged(false);
+    });
     input.addEventListener('input', () => { m.model = input.value; teamChanged(false); });
     remove.addEventListener('click', () => { setupTeam.splice(i, 1); teamChanged(true); });
     return li;

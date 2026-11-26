@@ -278,8 +278,11 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .team-picker .team-dot { display: none; }
 .setup .team-picker :is(select, input), .team-picker .team-remove { height: 32px; }
 .setup .team-picker select, .setup .team-picker input { margin-top: 0; padding: 0 8px; line-height: 30px; }
-.setup .team-picker select { border-left: 3px solid var(--claude); padding-left: 7px; }
-.setup .team-picker li[data-provider="codex"] select { border-left-color: var(--codex); }
+.setup .team-picker select:not(.team-model) { border-left: 3px solid var(--claude); padding-left: 7px; }
+.setup .team-picker li[data-provider="codex"] select:not(.team-model) { border-left-color: var(--codex); }
+.setup .team-picker select.team-model { text-overflow: ellipsis; min-width: 0; }
+/* "Other…" model id box gets its own full-width line under the row */
+.team-picker .team-custom { grid-column: 1 / -1; }
 .setup .team-picker input { text-overflow: ellipsis; }
 .setup .team-picker input::placeholder { color: var(--muted); opacity: .8; }
 .team-picker .team-remove, .team-picker .team-add {
