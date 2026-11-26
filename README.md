@@ -70,7 +70,12 @@ Both are told never to open secrets (`.env`, `oauth.config.json`, keys). The roo
 ## Safety
 
 - The server listens on `127.0.0.1` only. Every request needs a random per-run token, and the server checks the Host header, so websites can't start meetings or read the conversation.
-- Prompts go to the CLIs on stdin, never on the command line.
+- Prompts go to the CLIs on stdin, never on the command line. Only fixed options and validated values (model names, Claude session ids) go on the command line.
+
+## Saving Claude plan usage
+
+- Claude runs with `--strict-mcp-config`, so your own MCP connectors (Gmail, Drive, …) aren't loaded on its turns.
+- Each Claude team member resumes its own Claude session (`--resume`) on its next turn in the same meeting. It is sent only the messages since its last turn, not the whole conversation again. A new meeting or Stop starts fresh sessions. If a session can't be resumed, the turn is retried once with the full prompt. Codex always starts fresh.
 - Transcripts are saved in `sessions/` (gitignored).
 
 ## Files
