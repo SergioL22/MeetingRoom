@@ -72,10 +72,11 @@ Both are told never to open secrets (`.env`, `oauth.config.json`, keys). The roo
 - The server listens on `127.0.0.1` only. Every request needs a random per-run token, and the server checks the Host header, so websites can't start meetings or read the conversation.
 - Prompts go to the CLIs on stdin, never on the command line. Only fixed options and validated values (model names, Claude session ids) go on the command line.
 
-## Saving Claude plan usage
+## Saving plan usage
 
 - Claude runs with `--strict-mcp-config`, so your own MCP connectors (Gmail, Drive, …) aren't loaded on its turns.
-- Each Claude team member resumes its own Claude session (`--resume`) on its next turn in the same meeting. It is sent only the messages since its last turn, not the whole conversation again. A new meeting or Stop starts fresh sessions. If a session can't be resumed, the turn is retried once with the full prompt. Codex always starts fresh.
+- Each team member resumes its own session on its next turn in the same meeting (Claude: `--resume <id>`; Codex: `codex exec resume <thread id>`). It is sent only the messages since its last turn, not the whole conversation again. A new meeting or Stop starts fresh sessions. If a session can't be resumed, the turn is retried once with the full prompt. A Codex turn with new image attachments starts fresh, because images can't be added to a resumed Codex thread.
+- Older AI messages in a full prompt are shortened; your messages and the latest few are kept in full.
 - Transcripts are saved in `sessions/` (gitignored).
 
 ## Files
