@@ -405,9 +405,13 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .activity summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; }
 .activity summary::-webkit-details-marker { display: none; }
 .activity summary:hover { color: var(--text); }
+.activity summary .label {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .activity summary .count {
   margin-left: auto; font-size: var(--fs-xs); font-variant-numeric: tabular-nums;
   padding: 1px 8px; border-radius: 999px; background: var(--panel-2);
+  flex: none; white-space: nowrap;
 }
 .activity summary .count:empty { display: none; }
 /* expand/collapse cue (flex summaries lose the native marker) */
@@ -424,10 +428,10 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .activity li { overflow-wrap: anywhere; }
 .activity li::marker { color: var(--muted); }
 .activity li.live { color: var(--text); }
-/* step pips: one dot per step, colored by kind; hover shows the real step */
+/* Keep the newest dots visible when the summary runs out of room. */
 .activity .pips {
-  margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px;
-  max-width: 50%; min-width: 0;
+  margin-left: auto; display: flex; justify-content: flex-end; gap: 4px;
+  max-width: 50%; min-width: 12px; overflow: hidden; padding: 2px;
 }
 .activity .pips:empty { display: none; }
 .activity .pips + .count { margin-left: 0; }
