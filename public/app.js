@@ -18,12 +18,14 @@ const QUIRKY = {
   any: ['Yapping', 'Sesquipedalianizing', 'Noodling', 'Percolating', 'Discombobulating', 'Flibbertigibbeting',
     'Confabulating', 'Hullaballooing', 'Shenaniganing', 'Kerfuffling', 'Galumphing', 'Moseying', 'Bamboozling'],
 };
-function quirkyVerb(stepText) {
+function stepKind(stepText) {
   const t = String(stepText || '');
-  const kind = t.startsWith('💭') ? 'think' : /^read\b/.test(t) ? 'read'
+  return t.startsWith('💭') ? 'think' : /^read\b/.test(t) ? 'read'
     : /^(edited|wrote|created|deleted)\b/.test(t) ? 'edit' : /^(searched|looked for)\b/.test(t) ? 'search'
       : /^(ran|command failed)\b/.test(t) ? 'run' : 'any';
-  const pool = QUIRKY[kind];
+}
+function quirkyVerb(stepText) {
+  const pool = QUIRKY[stepKind(stepText)];
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
@@ -400,7 +402,7 @@ function closeActivity() {
   box.querySelector('.label').textContent = `${nameOf(openActivity.who)}'s actions`;
   box.querySelector('.count').textContent = `${count} step${count === 1 ? '' : 's'}`;
   box.open = false;
-  box.querySelectorAll('.live').forEach((li) => li.classList.remove('live'));
+  box.querySelectorAll('.live').forEach((node) => node.classList.remove('live'));
   openActivity = null;
 }
 
@@ -431,10 +433,12 @@ function renderEntry(e, live) {
         divider.firstElementChild.append(rawBtn);
       }
       {
-        const box = el(`<details class="activity" open><summary><span class="spinner"></span>
-          <span class="label">${esc(nameOf(e.who))} is ${quirkyVerb().toLowerCase()}…</span><span class="count"></span></summary><ol></ol></details>`);
+        // Collapsed by default: a row of colored pips (one per step) instead of raw commands.
+        // Clicking still reveals the plain step list.
+        const box = el(`<details class="activity"><summary><span class="spinner"></span>
+          <span class="label">${esc(nameOf(e.who))} is ${quirkyVerb().toLowerCase()}…</span><span class="pips" aria-hidden="true"></span><span class="count"></span></summary><ol></ol></details>`);
         t.append(box);
-        openActivity = { who: e.who, el: box, list: box.querySelector('ol'), count: 0 };
+        openActivity = { who: e.who, el: box, list: box.querySelector('ol'), pips: box.querySelector('.pips'), count: 0 };
         if (!live) { /* replay: closed when its message arrives */ }
       }
       break;
@@ -444,6 +448,8 @@ function renderEntry(e, live) {
       if (!openActivity || openActivity.who !== e.who) break;
       openActivity.list.querySelectorAll('.live').forEach((li) => li.classList.remove('live'));
       openActivity.list.append(el(`<li class="live">${esc(e.text)}</li>`));
+      openActivity.pips.querySelectorAll('.live').forEach((p) => p.classList.remove('live'));
+      openActivity.pips.append(el(`<i class="pip ${stepKind(e.text)} live" title="${esc(e.text)}"></i>`));
       openActivity.count += 1;
       openActivity.el.querySelector('.count').textContent = `${openActivity.count} step${openActivity.count === 1 ? '' : 's'}`;
       if (live) {
