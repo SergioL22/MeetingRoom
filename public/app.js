@@ -433,6 +433,59 @@ function scrollDown(force) {
   }
 }
 
+// ---- pinned decisions: per meeting, saved in localStorage by timeline entry id ----
+// Keyed by the meeting's first entry time (stable from turn 1, unlike sessionId which can
+// arrive later), so pins survive reloads and reopening the meeting from the list.
+function pinStoreKey() {
+  const first = state.timeline[0]?.time;
+  return first && isCurrentRoom() ? `mr.pins.${first}` : null;
+}
+function loadPins() {
+  const key = pinStoreKey();
+  if (!key) return [];
+  try { const ids = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(ids) ? ids : []; } catch { return []; }
+}
+function showPinState(entry, pinned) {
+  entry.classList.toggle('pinned', pinned);
+  const btn = entry.querySelector('.pin-turn');
+  btn.setAttribute('aria-pressed', String(pinned));
+  btn.textContent = pinned ? 'Pinned' : 'Pin';
+}
+function togglePin(id) {
+  const key = pinStoreKey();
+  if (!key) return;
+  const pins = loadPins();
+  const next = pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id];
+  try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* optional */ }
+  const entry = $(`#timeline .entry[data-entry-id="${id}"]`);
+  if (entry) showPinState(entry, next.includes(id));
+  renderPins();
+}
+function pinSnippet(text) {
+  const plain = splitHandoff(text).body.replace(/[`*_#>]|\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+  return plain.length > 110 ? `${plain.slice(0, 110)}…` : plain;
+}
+function renderPins() {
+  const section = $('#pinsSection');
+  const pins = loadPins();
+  const items = state.timeline.filter((e) => e.kind === 'message' && pins.includes(e.id));
+  section.classList.toggle('hidden', !items.length);
+  $('#pinList').replaceChildren(...items.map((e) => {
+    const li = document.createElement('li');
+    const btn = el(`<button type="button" class="pin-item"><span class="pin-who">${esc(nameOf(e.who))} · ${timeOf(e.time)}</span><span class="pin-text">${esc(pinSnippet(e.text))}</span></button>`);
+    btn.addEventListener('click', () => {
+      const target = $(`#timeline .entry[data-entry-id="${e.id}"]`);
+      if (!target) return;
+      target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      target.classList.remove('pin-flash');
+      void target.offsetWidth; // restart the flash animation
+      target.classList.add('pin-flash');
+    });
+    li.append(btn);
+    return li;
+  }));
+}
+
 // Copies the message's original markdown (including the NEXT/DONE line) so it can be quoted exactly.
 async function copyTurn(btn, text) {
   clearTimeout(btn.resetTimer);
@@ -527,11 +580,14 @@ function renderEntry(e, live) {
       const { body, handoff } = splitHandoff(e.text);
       const member = activeTeam().find(({ id }) => id === e.who) || { id: e.who };
       const entry = el(`<div class="entry ${member.provider || ''}">${avatarHtml(member, 'small')}<div class="body">
-        <div class="who">${esc(nameOf(e.who))}<time>${timeOf(e.time)}</time><button type="button" class="copy-turn" aria-label="Copy ${esc(nameOf(e.who))}'s message">Copy</button></div>
+        <div class="who">${esc(nameOf(e.who))}<time>${timeOf(e.time)}</time><button type="button" class="pin-turn" aria-pressed="false" aria-label="Pin ${esc(nameOf(e.who))}'s message">Pin</button><button type="button" class="copy-turn" aria-label="Copy ${esc(nameOf(e.who))}'s message">Copy</button></div>
         <div class="bubble">${markdown(body)}${handoff ? `<div class="handoff"><b>${handoff.kind === 'DONE' ? '✓ Done' : `→ Next for ${esc(nameOf(nextMember(e.who)))}`}:</b> ${inline(handoff.text)}</div>` : ''}</div>
         </div></div>`);
       entry.querySelector('.copy-turn').addEventListener('click', (ev) => copyTurn(ev.currentTarget, e.text));
       entry.dataset.sender = e.who;
+      entry.dataset.entryId = e.id;
+      showPinState(entry, loadPins().includes(e.id));
+      entry.querySelector('.pin-turn').addEventListener('click', () => togglePin(e.id));
       t.append(entry);
       break;
     }
@@ -1018,6 +1074,7 @@ function renderAll() {
   renderChrome();
   for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
   renderPrefs();
+  renderPins();
   scrollDown(true);
   if (!$('#transcriptSearch').classList.contains('hidden')) {
     refreshTranscriptSenders();

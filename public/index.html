@@ -73,6 +73,12 @@
         <div class="bar"><div class="fill" id="turnFill"></div></div>
       </section>
 
+      <!-- Pinned decisions for the open meeting; filled by renderPins() in app.js. -->
+      <section class="meetings pins hidden" id="pinsSection" aria-labelledby="pinsHeading">
+        <h2 id="pinsHeading">Pinned</h2>
+        <ul id="pinList"></ul>
+      </section>
+
       <section class="meetings" aria-labelledby="meetingsHeading">
         <h2 id="meetingsHeading">Meetings</h2>
         <p class="meeting-status" id="meetingStatus" role="status">Loading saved meetings…</p>
