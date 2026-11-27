@@ -586,14 +586,25 @@ function closeActivity() {
   box.open = false;
   box.querySelectorAll('.live').forEach((node) => node.classList.remove('live'));
   $(`#person-${openActivity.who} .presence`)?.classList.add('hidden');
+  openActivity.typing?.remove();
   openActivity = null;
 }
+
+// Messenger-style "typing…" bubble for the AI whose turn is live. The reply (or an error) replaces it.
+function typingBubble(who) {
+  const member = activeTeam().find(({ id }) => id === who) || { id: who };
+  const name = esc(nameOf(who));
+  return el(`<div class="entry typing ${member.provider || ''}" role="status" aria-label="${name} is typing">${avatarHtml(member, 'small')}<div class="body">
+    <div class="bubble" aria-hidden="true"><span class="typing-dots"><i></i><i></i><i></i></span></div></div></div>`);
+}
+// Timeline children, not counting the typing bubble (so swapping it for the reply still counts as new).
+function timelineCount(t) { return t.childElementCount - (t.querySelector(':scope > .typing') ? 1 : 0); }
 
 function renderEntry(e, live) {
   const t = $('#timeline');
   const stick = nearBottom();
   $('#emptyState')?.remove();
-  const previousCount = t.childElementCount;
+  const previousCount = timelineCount(t);
 
   switch (e.kind) {
     case 'user': {
@@ -623,7 +634,11 @@ function renderEntry(e, live) {
           <span class="label">${esc(nameOf(e.who))} is ${quirkyVerb().toLowerCase()}…</span><span class="pips" aria-hidden="true"></span><span class="count"></span></summary><ol></ol></details>`);
         t.append(box);
         openActivity = { who: e.who, el: box, list: box.querySelector('ol'), pips: box.querySelector('.pips'), count: 0, started: Date.parse(e.time) };
-        if (live) setPresence(e.who, 'Starting the turn', 0);
+        if (live) {
+          setPresence(e.who, 'Starting the turn', 0);
+          openActivity.typing = typingBubble(e.who);
+          t.append(openActivity.typing);
+        }
         if (!live) { /* replay: closed when its message arrives */ }
       }
       break;
@@ -683,8 +698,10 @@ function renderEntry(e, live) {
       t.append(el(`<div class="error-card">⚠ ${esc(e.text)}</div>`));
       break;
   }
+  // Keep the typing bubble last, below anything else that arrives mid-turn (e.g. a diff card).
+  if (openActivity?.typing && t.lastElementChild !== openActivity.typing) t.append(openActivity.typing);
   if (stick || live === 'force') scrollDown(true);
-  else if (live && t.childElementCount > previousCount) {
+  else if (live && timelineCount(t) > previousCount) {
     showJump(true);
   }
 }

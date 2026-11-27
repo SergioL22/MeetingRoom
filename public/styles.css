@@ -587,6 +587,17 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .entry.user { align-self: flex-end; flex-direction: row-reverse; max-width: 720px; }
 .entry.user .who { justify-content: flex-end; }
 .entry.user .bubble { margin-left: auto; background: var(--panel-2); }
+/* "typing…" bubble while an AI's turn is live (see typingBubble in app.js) */
+.entry.typing .bubble { padding: 12px 14px; }
+.typing-dots { display: flex; gap: 5px; align-items: center; height: 10px; }
+.typing-dots i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--muted);
+  animation: typing-dot 1.2s var(--ease) infinite;
+}
+.typing-dots i:nth-child(2) { animation-delay: .15s; }
+.typing-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes typing-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .typing-dots i { animation: none; opacity: .7; } }
 .bubble p { margin: 0 0 8px; }
 .bubble p:last-child, .bubble ul:last-child, .bubble pre:last-child { margin-bottom: 0; }
 .bubble code {
