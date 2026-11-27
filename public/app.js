@@ -794,7 +794,7 @@ function renderAll() {
   } else if (!entries.length && roomMode === 'chat') {
     t.append(el('<div class="empty" id="emptyState"><h1 id="emptyChatHeading"></h1><p>Send a message to start a conversation.</p></div>'));
   } else if (!entries.length) {
-    t.append(el(`<div class="empty" id="emptyState"><div class="empty-icon">◎</div><h1>Claude and ChatGPT, working together</h1>
+    t.append(el(`<div class="empty" id="emptyState"><div class="empty-icon">◎</div><h1>Your AI team, working together</h1>
       <p>Say hello in the box below to start chatting, or give them a goal on the left. You'll see every message, action and code change here as it happens.</p></div>`));
   }
   for (const e of entries) renderEntry(e, false);
