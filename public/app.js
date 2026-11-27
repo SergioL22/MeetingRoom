@@ -1251,8 +1251,7 @@ document.addEventListener('keydown', (event) => {
 $('#timeline').addEventListener('scroll', () => {
   const t = $('#timeline');
   if (!nearBottom()) {
-    // Offer the jump once you're more than about one screen above the latest message.
-    if (t.scrollHeight - t.scrollTop - t.clientHeight > t.clientHeight * 0.75) showJump(false);
+    showJump(false);
     return;
   }
   if (document.activeElement === $('#newMessagesBtn')) t.focus({ preventScroll: true });
