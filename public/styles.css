@@ -71,7 +71,8 @@ input, select, textarea { transition: border-color .15s var(--ease), box-shadow 
 
 /* ---- top bar ---- */
 .topbar {
-  display: flex; align-items: center; gap: 16px; min-height: 56px;
+  /* wrap: when the controls don't fit beside the brand they drop to their own row instead of being squeezed */
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 56px;
   padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--bg);
   position: relative; z-index: 1;
 }
@@ -94,7 +95,7 @@ input, select, textarea { transition: border-color .15s var(--ease), box-shadow 
 .room-modes button[aria-pressed="true"] {
   background: var(--panel-3); border-color: transparent; color: var(--accent); font-weight: 600;
 }
-.controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.controls { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
 .pill {
   /* inline-block (not flex) so ::first-letter works; the dot is absolutely placed so it isn't the "first letter" */
   display: inline-block; position: relative; line-height: 18px;
