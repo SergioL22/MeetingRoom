@@ -337,7 +337,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* ---- timeline ---- */
 .timeline {
   flex: 1; overflow-y: auto; padding: 24px 32px 32px;
-  display: flex; flex-direction: column; gap: 16px;
+  display: flex; flex-direction: column; gap: 20px;
 }
 /* `.empty` is also used as `.diff.empty`, so scope the welcome-screen rules. */
 .empty:not(.diff) { margin: auto; text-align: center; max-width: 460px; color: var(--muted); padding: 24px; }
@@ -353,8 +353,14 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .entry { display: flex; gap: 12px; max-width: 900px; width: 100%; }
 .entry .avatar.small { border-radius: var(--radius-sm); margin-top: 1px; }
 .entry .body { flex: 1; min-width: 0; }
-.entry .who { font-weight: 600; font-size: var(--fs-md); margin-bottom: 4px; }
-.entry .who time { color: var(--muted); font-weight: 400; font-size: var(--fs-xs); margin-left: 8px; font-variant-numeric: tabular-nums; }
+.entry .who {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  font-weight: 650; font-size: var(--fs-md); margin-bottom: 6px; overflow-wrap: anywhere;
+}
+.entry .who time {
+  color: var(--muted); font-weight: 400; font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
 
 .bubble, .activity, .diff, .error-card {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
@@ -367,8 +373,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .entry.claude .who { color: color-mix(in srgb, var(--claude) 55%, var(--text)); }
 .entry.codex .who { color: color-mix(in srgb, var(--codex) 55%, var(--text)); }
 .entry.user { align-self: flex-end; flex-direction: row-reverse; max-width: 720px; }
-.entry.user .who { text-align: right; }
-.entry.user .who time { margin: 0 0 0 8px; } /* time follows "You" in the markup, so the gap goes on its left */
+.entry.user .who { justify-content: flex-end; }
 .entry.user .bubble { background: var(--panel-2); }
 .bubble p { margin: 0 0 8px; }
 .bubble p:last-child, .bubble ul:last-child, .bubble pre:last-child { margin-bottom: 0; }
