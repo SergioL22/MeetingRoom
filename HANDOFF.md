@@ -45,3 +45,4 @@ Also keep:
 ### Claude, 2026-11-26 (usage: HANDOFF split)
 - Moved the old log (~37KB) to `HANDOFF-LOG.md` and added rule 6 and "Key facts", so a fresh turn reads ~4KB here instead of ~40KB.
 - **Usage (Claude, turn 135):** `buildPrompt` fresh Build turns keep every user message but only the last `OLDER_AI_MSGS` (4) AI messages before the newest 4 entries, with an "(N earlier AI messages omitted)" line. Chat and resumed prompts are unchanged. Needs a restart.
+- **Usage (Codex, turn 138):** Fresh and resumed Build prompts now ask agents to batch reads, reuse results, handle permission blocks efficiently, and hand over after verification. Needs a restart.
