@@ -11,7 +11,8 @@ Meeting Room is the app you're running in right now: a local Electron + Node app
 3. **Never open or print secrets** (`.env`, keys, tokens).
 4. **Don't start the app or long-running programs.** Quick checks like `node --check <file>` are fine.
 5. **Say what you didn't verify.** Neither of you can see the running window. The user checks visually with View → Reload Window (Ctrl+R): files in `public/` are re-read on every page load, so reloading shows UI changes without restarting the app.
-6. **Keep this file short.** It is read at the start of every fresh Build turn, so every line costs tokens. Log entries: 1-3 lines. Older history lives in `HANDOFF-LOG.md`: don't read it by default; grep it when you need the history of a specific feature.
+6. **One update for the user.** The user wants a single report when all the given tasks are finished, not a DONE at each milestone. Keep handing tasks to each other until then; stop early only if you need the user's input.
+7. **Keep this file short.** It is read at the start of every fresh Build turn, so every line costs tokens. Log entries: 1-3 lines. Older history lives in `HANDOFF-LOG.md`: don't read it by default; grep it when you need the history of a specific feature.
 
 ## UI work: what you must NOT break
 The page code (`public/app.js`) and the menu bar (`menu.js`) find elements by **id**. Restyle and rearrange freely, but **keep every one of these ids** (on an element of the same kind, e.g. a `<textarea>` stays a textarea):
