@@ -542,7 +542,11 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .bubble, :is(.activity, .diff) > summary, .diff.empty, .error-card { padding: 12px 16px; }
-.bubble { width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+/* Chat bubbles: hug short messages, cap long ones at a comfortable line length, and give each bubble
+   a tighter "tail" corner on the speaker's side (top-left for AIs, top-right for you). */
+.bubble { width: fit-content; max-width: min(100%, 780px); overflow-wrap: anywhere; border-radius: var(--radius-lg); }
+.entry:not(.user) .bubble { border-top-left-radius: 4px; }
+.entry.user .bubble { border-top-right-radius: 4px; }
 .entry.claude .bubble {
   font: 15px/1.6 Georgia, "Times New Roman", serif;
 }
