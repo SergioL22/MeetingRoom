@@ -735,6 +735,8 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   background: var(--add); border: 1px solid color-mix(in srgb, var(--add-text) 25%, transparent);
 }
 .recap-done b { color: var(--add-text); }
+.recap-card h3 { margin: 14px 0 6px; font-size: var(--fs-sm); }
+.recap-pins { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .recap-files { margin-top: 10px; font-size: var(--fs-sm); color: var(--muted); }
 .recap-files summary { cursor: pointer; width: fit-content; }
 .recap-files div { margin-top: 6px; overflow-wrap: anywhere; }

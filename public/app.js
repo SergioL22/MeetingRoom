@@ -456,13 +456,15 @@ function togglePin(id) {
   if (!key) return;
   const pins = loadPins();
   const next = pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id];
-  try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* optional */ }
+  try { localStorage.setItem(key, JSON.stringify(next)); } catch { return; }
   const entry = $(`#timeline .entry[data-entry-id="${id}"]`);
   if (entry) showPinState(entry, next.includes(id));
   renderPins();
+  renderRecap(isCurrentRoom());
 }
 function pinSnippet(text) {
-  const plain = splitHandoff(text).body.replace(/[`*_#>]|\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+  const { body, handoff } = splitHandoff(text);
+  const plain = (body.trim() || handoff?.text || text).replace(/[`*_#>]|\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
   return plain.length > 110 ? `${plain.slice(0, 110)}…` : plain;
 }
 function renderPins() {
@@ -470,7 +472,10 @@ function renderPins() {
   const pins = loadPins();
   const items = state.timeline.filter((e) => e.kind === 'message' && pins.includes(e.id));
   section.classList.toggle('hidden', !items.length);
-  $('#pinList').replaceChildren(...items.map((e) => {
+  fillPinList($('#pinList'), items);
+}
+function fillPinList(list, items) {
+  list.replaceChildren(...items.map((e) => {
     const li = document.createElement('li');
     const btn = el(`<button type="button" class="pin-item"><span class="pin-who">${esc(nameOf(e.who))} · ${timeOf(e.time)}</span><span class="pin-text">${esc(pinSnippet(e.text))}</span></button>`);
     btn.addEventListener('click', () => {
@@ -771,10 +776,14 @@ function renderRecap(has) {
       break;
     }
   }
-  const key = done ? `${items.length}:${done.entry.time}` : '';
+  const pins = done ? loadPins() : [];
+  const key = done ? JSON.stringify([items.length, done.entry.time, pins]) : '';
   if (old?.dataset.key === key && old === t.lastElementChild) return;
+  const stick = nearBottom();
+  const filesExpanded = old?.querySelector('.recap-files')?.open;
   old?.remove();
   if (!done) return;
+  const pinnedItems = items.filter((item) => item.kind === 'message' && pins.includes(item.id));
 
   const perAI = new Map();
   const files = new Set();
@@ -813,10 +822,12 @@ function renderRecap(has) {
     <div class="recap-stats">${stats}</div>
     ${rows ? `<ul class="recap-team">${rows}</ul>` : ''}
     <p class="recap-done"><b>✓ Done:</b> ${inline(done.text)}</p>
+    ${pinnedItems.length ? '<h3>Pinned decisions</h3><ul class="recap-pins"></ul>' : ''}
     ${files.size ? `<details class="recap-files"><summary>Files in checkpoints</summary><div>${[...files].map(esc).join(' · ')}</div></details>` : ''}
   </section>`);
   card.dataset.key = key;
-  const stick = nearBottom();
+  if (pinnedItems.length) fillPinList(card.querySelector('.recap-pins'), pinnedItems);
+  if (filesExpanded && files.size) card.querySelector('.recap-files').open = true;
   t.append(card);
   if (stick) scrollDown(true);
 }
