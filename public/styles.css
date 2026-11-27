@@ -198,6 +198,28 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .avatar.codex { background: var(--codex); }
 .avatar.you { background: var(--you); font-size: var(--fs-sm); }
 .avatar.small { width: 30px; height: 30px; font-size: var(--fs-sm); }
+.avatar { position: relative; }
+.avatar svg {
+  width: 60%; height: 60%; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+/* roster number for a second/third member of the same provider */
+.avatar-num {
+  position: absolute; right: -4px; bottom: -4px; min-width: 16px; height: 16px; padding: 0 3px;
+  display: grid; place-items: center; border-radius: 999px;
+  background: var(--text); color: var(--bg); box-shadow: 0 0 0 2px var(--panel);
+  font-size: 10px; font-weight: 700; line-height: 1;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.model-badge {
+  display: inline-block; margin-left: 4px; padding: 0 6px; vertical-align: 1px;
+  border-radius: 999px; background: color-mix(in srgb, var(--speaker-color, var(--accent)) 18%, transparent);
+  color: color-mix(in srgb, var(--speaker-color, var(--accent)) 55%, var(--text));
+  font-weight: 600; font-size: var(--fs-xs); line-height: 16px; white-space: nowrap;
+}
 .person .avatar {
   width: 34px; height: 34px; font-size: var(--fs-md);
   border-radius: var(--radius);

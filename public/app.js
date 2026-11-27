@@ -3,6 +3,23 @@ const $ = (s) => document.querySelector(s);
 const NAMES = { claude: 'Claude', codex: 'Codex', user: 'You' };
 const LETTER = { claude: 'C', codex: 'G', user: 'You' };
 const PROVIDERS = { claude: 'Anthropic', codex: 'OpenAI' };
+// Original line-art glyph per provider (not vendor logos): a pen nib for Claude, a prompt for Codex.
+// Unknown providers fall back to their letter, so new AIs still get an avatar.
+const GLYPHS = {
+  claude: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 7-6 11-6-11z"/><path d="M12 3v7"/><circle cx="12" cy="11.5" r="1.6"/></svg>',
+  codex: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5l5 4.5-5 4.5"/><path d="M12.5 17h6.5"/></svg>',
+};
+// Avatar for a roster member; "claude-2" style ids get a small roster number so two
+// members on the same provider/model stay distinguishable.
+function avatarHtml({ id, provider }, extraClass = '') {
+  const num = /-(\d+)$/.exec(id || '')?.[1];
+  return `<div class="avatar ${provider || ''} ${extraClass}" aria-hidden="true">${GLYPHS[provider] || esc(LETTER[provider] || '?')}${num ? `<span class="avatar-num">${num}</span>` : ''}</div>`;
+}
+// Readable model badge text; a blank model means the CLI picked its own default.
+function modelLabel(provider, model) {
+  if (!model) return 'Default';
+  return TEAM_MODELS[provider]?.find(([v]) => v === model)?.[1] || model;
+}
 const DEFAULT_TEAM = Object.keys(PROVIDERS).map((provider) => ({
   id: provider, provider, name: NAMES[provider],
 }));
@@ -401,7 +418,10 @@ async function copyTurn(btn, text) {
   } catch {
     btn.textContent = 'Copy failed';
   }
-  btn.resetTimer = setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  // The button's aria-label hides its text from screen readers, so announce the result too.
+  const status = $('#copyStatus');
+  if (status) status.textContent = btn.textContent;
+  btn.resetTimer = setTimeout(() => { btn.textContent = 'Copy'; if (status) status.textContent = ''; }, 1500);
 }
 
 function el(html) {
@@ -557,11 +577,14 @@ function renderTeamControls(team) {
   const people = $('.people');
   const user = people.lastElementChild;
   people.querySelectorAll('.person[id]').forEach((card) => card.remove());
-  for (const { id, provider, name } of [...team, ...absent]) {
-    const card = el(`<div class="person ${provider}-glow" id="person-${id}" data-provider="${provider}">
-      <div class="avatar ${provider}">${LETTER[provider]}</div>
+  for (const member of [...team, ...absent]) {
+    const { id, provider, model } = member;
+    const num = /-(\d+)$/.exec(id)?.[1];
+    const title = `${TEAM_PROVIDERS[provider] || NAMES[provider] || provider}${num ? ` #${num}` : ''}`;
+    const card = el(`<div class="person ${provider}-glow" id="person-${id}" data-provider="${provider}" title="${esc(`${member.name} · ${PROVIDERS[provider] || ''}`)}">
+      ${avatarHtml(member)}
       <div class="info">
-        <div class="name">${esc(name)} <span class="vendor">${PROVIDERS[provider]}</span></div>
+        <div class="name">${esc(title)} <span class="model-badge">${esc(modelLabel(provider, model))}</span> <span class="vendor">${esc(PROVIDERS[provider] || '')}</span></div>
         <div class="role" id="role-${id}"></div>
         <div class="state" id="state-${id}">Waiting</div>
         <div class="person-usage" id="usage-${id}"></div>
