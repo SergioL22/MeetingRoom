@@ -251,7 +251,9 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* --entry-width is the reading column. --stage-inline pads the timeline and composer so that column is
    centered in wide windows (no empty band on the right), falling back to the gutter in narrow ones. */
 .stage {
-  --stage-gutter: 32px; --entry-width: 960px;
+  /* Wide enough that AI replies sit on the left and your messages on the right, like a messenger;
+     only very wide windows get side margins. Bubbles themselves are capped (see .bubble). */
+  --stage-gutter: 32px; --entry-width: 1280px;
   --stage-inline: max(var(--stage-gutter), calc((100% - var(--entry-width)) / 2));
   flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .transcript-search {
@@ -557,7 +559,6 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   color: var(--muted); font-size: var(--fs-xs); font-weight: 500; cursor: pointer;
   opacity: 0; transition: opacity .15s var(--ease);
 }
-.entry .who .pin-turn { margin-left: auto; }
 .entry:hover :is(.copy-turn, .pin-turn), .entry:focus-within :is(.copy-turn, .pin-turn) { opacity: 1; }
 .entry .who :is(.copy-turn, .pin-turn):hover { color: var(--text); border-color: var(--accent); }
 .entry .who :is(.copy-turn, .pin-turn):focus-visible { opacity: 1; outline: none; box-shadow: var(--focus); }
