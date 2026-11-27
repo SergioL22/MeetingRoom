@@ -658,7 +658,7 @@ function renderRecap(has) {
   const old = $('#recapCard');
   const items = state.timeline;
   let done = null;
-  if (has && roomMode !== 'chat' && state.status !== 'running') {
+  if (has && roomMode !== 'chat' && state.status === 'done') {
     for (let i = items.length - 1; i >= 0; i--) {
       if (items[i].kind !== 'message') continue;
       const { handoff } = splitHandoff(items[i].text);
@@ -673,17 +673,22 @@ function renderRecap(has) {
 
   const perAI = new Map();
   const files = new Set();
+  let hasCheckpoint = false;
   for (const item of items) {
+    if (item.kind === 'diff') {
+      hasCheckpoint = true;
+      if (!item.empty) item.files?.forEach((file) => files.add(file));
+    }
     if (!item.who || item.who === 'user') continue;
     const row = perAI.get(item.who) || { turns: 0, steps: 0 };
     if (item.kind === 'turn') row.turns += 1;
     else if (item.kind === 'activity') row.steps += 1;
-    else if (item.kind === 'diff' && !item.empty) item.files.forEach((f) => files.add(f));
     perAI.set(item.who, row);
   }
   const totalTurns = [...perAI.values()].reduce((n, r) => n + r.turns, 0);
   const started = Date.parse(items[0]?.time);
-  const duration = Number.isFinite(started) ? formatDuration(Date.parse(done.entry.time) - started) : '';
+  const elapsed = Date.parse(done.entry.time) - started;
+  const duration = Number.isFinite(elapsed) && elapsed >= 0 ? formatDuration(elapsed) : '';
   const team = activeTeam();
   const rows = [...perAI].filter(([, r]) => r.turns).map(([who, r]) => {
     const member = team.find(({ id }) => id === who) || { id: who };
@@ -696,14 +701,14 @@ function renderRecap(has) {
   const stats = [
     duration && `<div><b>${esc(duration)}</b><span>duration</span></div>`,
     `<div><b>${totalTurns}</b><span>turn${totalTurns === 1 ? '' : 's'}</span></div>`,
-    `<div><b>${files.size}</b><span>file${files.size === 1 ? '' : 's'} changed</span></div>`,
+    hasCheckpoint && `<div><b>${files.size}</b><span>file${files.size === 1 ? '' : 's'} in checkpoints</span></div>`,
   ].filter(Boolean).join('');
   const card = el(`<section class="recap-card" id="recapCard" aria-label="Meeting recap">
     <h2>Meeting recap</h2>
     <div class="recap-stats">${stats}</div>
     ${rows ? `<ul class="recap-team">${rows}</ul>` : ''}
     <p class="recap-done"><b>✓ Done:</b> ${inline(done.text)}</p>
-    ${files.size ? `<details class="recap-files"><summary>Files changed</summary><div>${[...files].map(esc).join(' · ')}</div></details>` : ''}
+    ${files.size ? `<details class="recap-files"><summary>Files in checkpoints</summary><div>${[...files].map(esc).join(' · ')}</div></details>` : ''}
   </section>`);
   card.dataset.key = key;
   const stick = nearBottom();
