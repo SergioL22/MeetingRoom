@@ -229,7 +229,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 
 /* ---- setup ---- */
-.setup, .live-settings {
+.setup, .live-settings, .meetings {
   padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg);
   background: var(--panel);
 }
@@ -238,7 +238,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   font-size: var(--fs-xs); font-weight: 650; margin: 0 0 12px; color: var(--muted);
   text-transform: uppercase; letter-spacing: .07em;
 }
-.setup label:not(.check), .team-picker legend {
+.setup label:not(.check), .team-picker legend, .live-settings.phone-alerts label {
   color: var(--text); font-size: var(--fs-sm); font-weight: 600;
 }
 .setup label:not(.check) { display: block; min-width: 0; margin-bottom: 16px; }
@@ -266,7 +266,8 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .usage-guard .pct-field { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--text); }
 .usage-guard input[type="number"] { width: 64px; }
 .usage-guard input:disabled { opacity: .5; }
-.phone-alert-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.phone-alerts label { display: block; margin-bottom: 0; }
+.phone-alert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .setup .error:empty, .live-settings .hint:empty { display: none; }
 /* team picker: one compact row per AI (provider · model · remove) */
 .team-picker { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
@@ -305,15 +306,15 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 
 /* ---- saved meetings ---- */
 .meeting-status { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 8px; }
-#meetingList { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; }
-/* history rows sit flat on the sidebar; hover and the open meeting get a soft fill */
+#meetingList { list-style: none; display: grid; gap: 4px; margin: 0; padding: 0; }
+/* History rows sit flat on the card until hovered or selected. */
 .meeting-item {
   display: grid; gap: 2px; width: 100%; padding: 8px 42px 8px 10px; text-align: left;
   border-color: transparent; background: transparent; border-radius: var(--radius-sm);
 }
-.meeting-item:hover { background: var(--panel); border-color: transparent; }
+.meeting-item:hover { background: var(--panel-2); border-color: transparent; }
 .meeting-item[aria-current="true"] {
-  border-color: transparent; background: var(--panel-2);
+  border-color: transparent; background: var(--panel-3);
   box-shadow: inset 2px 0 0 var(--accent);
 }
 .meeting-item[aria-current="true"]:focus-visible { box-shadow: inset 2px 0 0 var(--accent), var(--focus); }
