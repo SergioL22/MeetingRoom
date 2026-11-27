@@ -256,7 +256,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .transcript-search {
   display: flex; flex-wrap: wrap; flex: none; align-items: center; gap: 6px;
-  padding: 8px var(--stage-gutter); border-bottom: 1px solid var(--line); background: var(--panel);
+  padding: 8px var(--stage-inline); border-bottom: 1px solid var(--line); background: var(--panel);
 }
 .transcript-search input { flex: 1 1 10rem; min-width: 0; padding: 6px 8px; }
 .transcript-search select { max-width: 12rem; }
