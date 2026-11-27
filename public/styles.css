@@ -542,7 +542,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .bubble, :is(.activity, .diff) > summary, .diff.empty, .error-card { padding: 12px 16px; }
-.bubble { overflow-wrap: anywhere; }
+.bubble { width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
 .entry.claude .bubble {
   font: 15px/1.6 Georgia, "Times New Roman", serif;
 }
@@ -581,7 +581,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .entry.codex .who { color: color-mix(in srgb, var(--codex) 55%, var(--text)); }
 .entry.user { align-self: flex-end; flex-direction: row-reverse; max-width: 720px; }
 .entry.user .who { justify-content: flex-end; }
-.entry.user .bubble { background: var(--panel-2); }
+.entry.user .bubble { margin-left: auto; background: var(--panel-2); }
 .bubble p { margin: 0 0 8px; }
 .bubble p:last-child, .bubble ul:last-child, .bubble pre:last-child { margin-bottom: 0; }
 .bubble code {
@@ -600,11 +600,9 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 
 .turn-divider {
   align-self: center; font-size: var(--fs-sm); color: var(--muted); text-align: center;
-  display: flex; align-items: center; gap: 12px; width: 100%; max-width: var(--entry-width); margin-top: 8px;
+  max-width: 100%;
 }
-/* min-width keeps a stub of line on each side when long labels wrap at narrow widths */
-.turn-divider::before, .turn-divider::after { content: ''; flex: 1; min-width: 16px; height: 1px; background: var(--line); }
-.turn-divider > span { min-width: 0; overflow-wrap: anywhere; }
+.turn-divider > span { overflow-wrap: anywhere; }
 .raw-log-btn {
   min-height: 24px;
   margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px;
@@ -632,6 +630,8 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   border-radius: calc(var(--radius) - 1px); transition: background .15s var(--ease);
 }
 :is(.activity, .diff) > summary::-webkit-details-marker { display: none; }
+:is(.activity, .diff):not([open]) { background: transparent; }
+:is(.activity, .diff):not([open]) > summary { padding-block: 6px; }
 :is(.activity, .diff) > summary:hover { background: var(--panel-2); color: var(--text); }
 .activity summary .label {
   min-width: 0; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
