@@ -153,7 +153,10 @@ function connect() {
       if (startsTimeline) state.timeline = [];
       state.timeline.push(ev.entry);
       if (startsTimeline) renderAll();
-      else if (isCurrentRoom()) renderEntry(ev.entry, true);
+      else if (isCurrentRoom()) {
+        renderEntry(ev.entry, true);
+        if (ev.entry.kind === 'user' || ev.entry.kind === 'message') refreshTranscriptSearch();
+      }
       if (ev.entry.queued || ev.entry.kind === 'turn') renderChrome();
       else if (ev.entry.kind === 'message') renderTaskStrip(isCurrentRoom());
     }
@@ -475,7 +478,7 @@ function renderEntry(e, live) {
       const queuedNote = e.queued
         ? `<span class="queued-note">${recipient ? `Queued for ${esc(recipient)}` : 'Queued for the next turn'}</span>`
         : '';
-      t.append(el(`<div class="entry user"><div class="avatar small you">You</div><div class="body">
+      t.append(el(`<div class="entry user" data-sender="user"><div class="avatar small you">You</div><div class="body">
         <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${queuedNote}${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}${e.attachments?.length ? `<span class="attachment-count">${e.attachments.length} image${e.attachments.length === 1 ? '' : 's'} attached</span>` : ''}</div></div></div>`));
       break;
     }
@@ -528,6 +531,7 @@ function renderEntry(e, live) {
         <div class="bubble">${markdown(body)}${handoff ? `<div class="handoff"><b>${handoff.kind === 'DONE' ? '✓ Done' : `→ Next for ${esc(nameOf(nextMember(e.who)))}`}:</b> ${inline(handoff.text)}</div>` : ''}</div>
         </div></div>`);
       entry.querySelector('.copy-turn').addEventListener('click', (ev) => copyTurn(ev.currentTarget, e.text));
+      entry.dataset.sender = e.who;
       t.append(entry);
       break;
     }
@@ -1015,9 +1019,96 @@ function renderAll() {
   for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
   renderPrefs();
   scrollDown(true);
+  if (!$('#transcriptSearch').classList.contains('hidden')) {
+    refreshTranscriptSenders();
+    refreshTranscriptSearch({ select: true });
+  }
 }
 
 // ---- wiring -----------------------------------------------------------------
+
+const transcriptSearch = $('#transcriptSearch');
+const transcriptQuery = $('#transcriptQuery');
+const transcriptSender = $('#transcriptSender');
+const transcriptSearchBtn = $('#transcriptSearchBtn');
+let transcriptMatches = [];
+let transcriptIndex = -1;
+
+function refreshTranscriptSenders() {
+  const selected = transcriptSender.value;
+  const team = isCurrentRoom() ? activeTeam() : [];
+  transcriptSender.replaceChildren(new Option('All participants', ''),
+    ...team.map(({ name, id }) => new Option(name, id)), new Option('You', 'user'));
+  if ([...transcriptSender.options].some(({ value }) => value === selected)) transcriptSender.value = selected;
+}
+
+function showTranscriptMatch(scroll) {
+  const current = transcriptMatches[transcriptIndex];
+  for (const entry of transcriptMatches) entry.classList.toggle('transcript-current', entry === current);
+  $('#transcriptCount').textContent = current ? `${transcriptIndex + 1} of ${transcriptMatches.length}` : '0 of 0';
+  $('#transcriptPrev').disabled = $('#transcriptNext').disabled = !current;
+  if (scroll) current?.scrollIntoView({ block: 'nearest' });
+}
+
+function refreshTranscriptSearch({ select = false } = {}) {
+  if (transcriptSearch.classList.contains('hidden')) return;
+  const previous = transcriptMatches[transcriptIndex];
+  const query = transcriptQuery.value.trim().toLocaleLowerCase();
+  const sender = transcriptSender.value;
+  transcriptMatches = [];
+  for (const entry of document.querySelectorAll('#timeline .entry[data-sender]')) {
+    const match = Boolean(query || sender) && (!sender || entry.dataset.sender === sender)
+      && entry.querySelector('.bubble').textContent.toLocaleLowerCase().includes(query);
+    entry.classList.toggle('transcript-match', match);
+    if (match) transcriptMatches.push(entry);
+    else entry.classList.remove('transcript-current');
+  }
+  transcriptIndex = transcriptMatches.length ? (select ? 0 : Math.max(0, transcriptMatches.indexOf(previous))) : -1;
+  showTranscriptMatch(select || (!previous && Boolean(transcriptMatches.length)));
+}
+
+function stepTranscriptSearch(step) {
+  if (!transcriptMatches.length) return;
+  transcriptIndex = (transcriptIndex + step + transcriptMatches.length) % transcriptMatches.length;
+  showTranscriptMatch(true);
+}
+
+function openTranscriptSearch() {
+  refreshTranscriptSenders();
+  transcriptSearch.classList.remove('hidden');
+  transcriptSearchBtn.setAttribute('aria-expanded', 'true');
+  refreshTranscriptSearch();
+  transcriptQuery.focus();
+  transcriptQuery.select();
+}
+
+function closeTranscriptSearch() {
+  transcriptQuery.value = transcriptSender.value = '';
+  refreshTranscriptSearch();
+  transcriptSearch.classList.add('hidden');
+  transcriptSearchBtn.setAttribute('aria-expanded', 'false');
+  transcriptSearchBtn.focus();
+}
+
+transcriptSearchBtn.addEventListener('click', openTranscriptSearch);
+$('#transcriptClose').addEventListener('click', closeTranscriptSearch);
+$('#transcriptPrev').addEventListener('click', () => stepTranscriptSearch(-1));
+$('#transcriptNext').addEventListener('click', () => stepTranscriptSearch(1));
+transcriptQuery.addEventListener('input', () => refreshTranscriptSearch({ select: true }));
+transcriptSender.addEventListener('change', () => refreshTranscriptSearch({ select: true }));
+document.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || event.isComposing) return;
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+    event.preventDefault();
+    openTranscriptSearch();
+  } else if (event.key === 'Escape' && !transcriptSearch.classList.contains('hidden') && !document.querySelector(':popover-open, dialog[open]')) {
+    event.preventDefault();
+    closeTranscriptSearch();
+  } else if (event.key === 'Enter' && event.target === transcriptQuery) {
+    event.preventDefault();
+    stepTranscriptSearch(event.shiftKey ? -1 : 1);
+  }
+});
 
 $('#timeline').addEventListener('scroll', () => {
   if (!nearBottom()) return;

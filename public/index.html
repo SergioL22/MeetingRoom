@@ -29,6 +29,7 @@
       </div>
     </div>
     <div class="controls">
+      <button type="button" id="transcriptSearchBtn" aria-controls="transcriptSearch" aria-expanded="false" aria-keyshortcuts="Control+F Meta+F" title="Find in transcript">Find</button>
       <span class="pill" id="statusPill">idle</span>
       <button id="pauseBtn" class="hidden">Pause</button>
       <button id="continueBtn" class="hidden primary">Continue</button>
@@ -173,6 +174,14 @@
     </aside>
 
     <main class="stage">
+      <div class="transcript-search hidden" id="transcriptSearch" role="search" aria-label="Find in transcript">
+        <input type="search" id="transcriptQuery" aria-label="Search messages" placeholder="Search messages">
+        <select id="transcriptSender" aria-label="Participant"><option value="">All participants</option></select>
+        <span id="transcriptCount" role="status"></span>
+        <button type="button" id="transcriptPrev" aria-label="Previous match">&#8593;</button>
+        <button type="button" id="transcriptNext" aria-label="Next match">&#8595;</button>
+        <button type="button" id="transcriptClose" aria-label="Close transcript search">&times;</button>
+      </div>
       <div class="timeline" id="timeline" tabindex="-1">
         <div class="empty" id="emptyState">
           <div class="empty-icon">◎</div>
