@@ -285,6 +285,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* roster number for a second/third member of the same provider */
 .avatar-num {
   position: absolute; right: -4px; bottom: -4px; min-width: 16px; height: 16px; padding: 0 3px;
+  z-index: 1;
   display: grid; place-items: center; border-radius: 999px;
   background: var(--text); color: var(--bg); box-shadow: 0 0 0 2px var(--panel);
   font-size: 10px; font-weight: 700; line-height: 1;

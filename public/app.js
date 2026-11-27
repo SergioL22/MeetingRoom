@@ -161,6 +161,7 @@ function connect() {
       const wasCurrent = isCurrentRoom();
       notifyRunEnded(state.status, ev.status, ev.config);
       Object.assign(state, { status: ev.status, config: ev.config, turn: ev.turn, speaking: ev.speaking, next: ev.next });
+      if (state.status !== 'running') closeActivity();
       if (wasCurrent !== isCurrentRoom() || !isCurrentRoom()) renderAll();
       else renderChrome();
     }
@@ -458,6 +459,7 @@ function closeActivity() {
   box.querySelector('.count').textContent = `${count} step${count === 1 ? '' : 's'}`;
   box.open = false;
   box.querySelectorAll('.live').forEach((node) => node.classList.remove('live'));
+  $(`#person-${openActivity.who} .presence`)?.classList.add('hidden');
   openActivity = null;
 }
 
@@ -579,6 +581,7 @@ function setPresence(who, step, count) {
   const box = $(`#person-${who} .presence`);
   if (!box) return;
   box.querySelector('.presence-step').textContent = step;
+  box.classList.remove('hidden');
   box.dataset.count = count;
   tickPresence();
 }
@@ -629,7 +632,7 @@ function renderTeamControls(team) {
         <div class="name">${esc(title)} <span class="model-badge" title="${esc(model || 'CLI default model')}">${esc(modelLabel(provider, model))}</span> <span class="vendor">${esc(PROVIDERS[provider] || '')}</span></div>
         <div class="role" id="role-${id}"></div>
         <div class="state" id="state-${id}">Waiting</div>
-        <div class="presence" aria-hidden="true"><span class="eq"><i></i><i></i><i></i></span><span class="presence-step"></span><span class="presence-meta"></span></div>
+        <div class="presence hidden" aria-hidden="true"><span class="eq"><i></i><i></i><i></i></span><span class="presence-step"></span><span class="presence-meta"></span></div>
         <div class="person-usage" id="usage-${id}"></div>
       </div>
     </div>`);
@@ -841,8 +844,9 @@ function renderChrome() {
     card.classList.toggle('speaking', isSpeaking);
     if (isSpeaking && openActivity?.who === who) {
       // After a full re-render (renderTeamControls rebuilds cards) refill from the open turn.
-      const step = card.querySelector('.presence-step');
-      if (!step.textContent) setPresence(who, openActivity.list.lastElementChild?.textContent || 'Starting the turn', openActivity.count);
+      setPresence(who, openActivity.list.lastElementChild?.textContent || 'Starting the turn', openActivity.count);
+    } else {
+      card.querySelector('.presence').classList.add('hidden');
     }
     if (isSpeaking) {
       const st = $(`#state-${who}`);
