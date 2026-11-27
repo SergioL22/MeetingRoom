@@ -383,7 +383,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .bubble p { margin: 0 0 8px; }
 .bubble p:last-child, .bubble ul:last-child, .bubble pre:last-child { margin-bottom: 0; }
 .bubble code {
-  background: var(--panel-3); padding: 1px 6px; border-radius: var(--radius-sm); font-size: var(--fs-md);
+  background: var(--panel-3); padding: 1px 6px; border-radius: 5px; font-size: var(--fs-md); /* not --radius-sm: 8px on a ~19px-tall chip reads as a pill */
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 .bubble pre { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; font-size: var(--fs-md); margin: 0 0 8px; }
