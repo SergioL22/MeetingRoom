@@ -94,10 +94,11 @@ input, select, textarea { transition: border-color .15s var(--ease), box-shadow 
 .room-modes button[aria-pressed="true"] {
   background: var(--panel-3); border-color: transparent; color: var(--accent); font-weight: 600;
 }
-.controls { display: flex; align-items: center; gap: 8px; }
+.controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pill {
   /* inline-block (not flex) so ::first-letter works; the dot is absolutely placed so it isn't the "first letter" */
-  display: inline-block; position: relative; line-height: 18px; white-space: nowrap;
+  display: inline-block; position: relative; line-height: 18px;
+  min-width: 0; max-width: 32ch; overflow-wrap: anywhere;
   padding: 3px 11px 3px 22px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600;
   background: var(--panel-2); color: var(--muted); border: 1px solid var(--line);
 }
@@ -542,6 +543,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 
 @media (max-width: 560px) {
   .topbar { flex-wrap: wrap; gap: 8px; padding-inline: 12px; }
+  .controls { flex: 1 0 100%; flex-wrap: wrap; }
   .composer { grid-template-columns: minmax(0, 1fr) auto; }
   .composer textarea { grid-column: 1 / -1; }
   .composer select { justify-self: start; max-width: 100%; }
