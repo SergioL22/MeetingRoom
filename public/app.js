@@ -612,7 +612,10 @@ function renderChrome() {
   $('#continueBtn').classList.toggle('hidden', !has || chat || status === 'running');
   $('#newBtn').classList.toggle('hidden', !has || status === 'running');
   $('#newBtn').textContent = chat ? 'New chat' : 'New meeting';
-  $('#projectLabel').textContent = has && !chat ? `${config.project}  ·  ${config.goal || 'Open conversation'}` : '';
+  const projectLabel = $('#projectLabel');
+  const projectPath = has && !chat ? config.project || '' : '';
+  projectLabel.textContent = projectPath.split(/[\\/]/).filter(Boolean).pop() || projectPath;
+  projectLabel.title = projectPath ? [projectPath, config.goal].filter(Boolean).join('\n') : '';
 
   $('#liveSettings').classList.toggle('hidden', !has || chat);
   if (has && !chat) {
