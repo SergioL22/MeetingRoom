@@ -82,7 +82,24 @@ input, select, textarea { transition: border-color .15s var(--ease), box-shadow 
   width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
   color: #fff; font-size: 17px; background: var(--room-gradient);
 }
-.project { flex: 1; color: var(--muted); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project { flex: 1; min-width: 0; }
+button.project-trigger {
+  max-width: 100%; padding-inline: 8px; background: transparent; border-color: transparent;
+  color: var(--muted); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; anchor-name: --project-trigger;
+}
+.meeting-details {
+  position: fixed; position-anchor: --project-trigger; position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-inline, flip-block;
+  inset: auto; margin: 8px 0 0; width: min(26rem, calc(100vw - 24px));
+  max-height: 60vh; overflow: auto; padding: 14px 16px;
+  color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.meeting-details dl, .meeting-details dd { margin: 0; }
+.meeting-details dt { color: var(--muted); font-weight: 650; font-size: var(--fs-sm); }
+.meeting-details dd { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.meeting-details dd + dt { margin-top: 12px; }
 /* segmented control: one quiet track, the active tab is a raised chip */
 .room-modes {
   display: flex; flex: none; gap: 2px; padding: 3px;

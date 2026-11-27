@@ -17,7 +17,17 @@
       <button type="button" data-room-mode="build" aria-pressed="true">Build</button>
       <button type="button" data-room-mode="chat" aria-pressed="false">Chat</button>
     </div>
-    <div class="project" id="projectLabel"></div>
+    <div class="project" id="projectLabel">
+      <button type="button" class="project-trigger hidden" id="projectTrigger" popovertarget="meetingDetails" aria-label="Meeting details"></button>
+      <div class="meeting-details" id="meetingDetails" popover="auto">
+        <dl>
+          <dt>Project path</dt>
+          <dd id="meetingPath"></dd>
+          <dt>Goal</dt>
+          <dd id="meetingGoal"></dd>
+        </dl>
+      </div>
+    </div>
     <div class="controls">
       <span class="pill" id="statusPill">idle</span>
       <button id="pauseBtn" class="hidden">Pause</button>

@@ -687,10 +687,21 @@ function renderChrome() {
   $('#newBtn').classList.toggle('hidden', !has || status === 'running');
   $('#newBtn').textContent = chat ? 'New chat' : 'New meeting';
   renderTaskStrip(has);
-  const projectLabel = $('#projectLabel');
+  const projectTrigger = $('#projectTrigger');
   const projectPath = has && !chat ? config.project || '' : '';
-  projectLabel.textContent = projectPath.split(/[\\/]/).filter(Boolean).pop() || projectPath;
-  projectLabel.title = projectPath ? [projectPath, config.goal].filter(Boolean).join('\n') : '';
+  const projectGoal = projectPath ? config.goal || 'Open conversation' : '';
+  const details = $('#meetingDetails');
+  const path = $('#meetingPath');
+  const goal = $('#meetingGoal');
+  if (path.textContent !== projectPath || goal.textContent !== projectGoal) {
+    if (details.matches(':popover-open')) details.hidePopover();
+    path.textContent = projectPath;
+    goal.textContent = projectGoal;
+  }
+  const projectName = projectPath.split(/[\\/]/).filter(Boolean).pop() || projectPath;
+  projectTrigger.textContent = projectName;
+  projectTrigger.setAttribute('aria-label', `Meeting details for ${projectName}`);
+  projectTrigger.classList.toggle('hidden', !projectPath);
 
   $('#liveSettings').classList.toggle('hidden', !has || chat);
   if (has && !chat) {
