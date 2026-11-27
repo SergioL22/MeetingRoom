@@ -365,7 +365,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .bubble, .activity, .diff, .error-card {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
 }
-.bubble, .activity, .diff summary, .diff.empty, .error-card { padding: 12px 16px; }
+.bubble, :is(.activity, .diff) > summary, .diff.empty, .error-card { padding: 12px 16px; }
 .bubble { overflow-wrap: anywhere; }
 .entry.claude .bubble {
   font: 15px/1.6 Georgia, "Times New Roman", serif;
@@ -415,15 +415,17 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   margin-left: 42px; max-width: 858px; width: calc(100% - 42px);
   font-size: var(--fs-md); color: var(--muted);
 }
-/* padding + equal negative margin: room for the focus ring without shifting the layout */
-.activity summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; }
-.activity summary::-webkit-details-marker { display: none; }
-.activity summary:hover { color: var(--text); }
+:is(.activity, .diff) > summary {
+  cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center;
+  border-radius: var(--radius-sm); transition: background .15s var(--ease);
+}
+:is(.activity, .diff) > summary::-webkit-details-marker { display: none; }
+:is(.activity, .diff) > summary:hover { background: var(--panel-2); color: var(--text); }
 .activity summary .label {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .activity summary .count {
-  margin-left: auto; font-size: var(--fs-xs); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs); font-variant-numeric: tabular-nums;
   padding: 1px 8px; border-radius: 999px; background: var(--panel-2);
   flex: none; white-space: nowrap;
 }
@@ -431,24 +433,21 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* expand/collapse cue (flex summaries lose the native marker) */
 .activity summary::after, .diff summary .diff-meta::after {
   /* a real › glyph: points right at rest, turns to point down when open */
-  content: '›'; flex: none; width: 12px; margin-left: 4px; text-align: center;
+  content: '›'; flex: none; width: 12px; text-align: center;
   font-size: 16px; line-height: 1; opacity: .7; transition: transform .15s var(--ease);
 }
 .activity[open] > summary::after, .diff[open] > summary .diff-meta::after { transform: rotate(90deg); }
-.activity summary:has(.count:empty):has(.pips:empty)::after { margin-left: auto; }
-.activity summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); } /* gap matches the card, not the page */
-.diff summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
-.activity ol { margin: 8px 0 4px; padding-left: 20px; display: grid; gap: 4px; }
+:is(.activity, .diff) > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.activity ol { margin: 0 16px 12px; padding-left: 20px; display: grid; gap: 4px; }
 .activity li { overflow-wrap: anywhere; }
 .activity li::marker { color: var(--muted); }
 .activity li.live { color: var(--text); }
 /* Keep the newest dots visible when the summary runs out of room. */
 .activity .pips {
-  margin-left: auto; display: flex; justify-content: flex-end; gap: 4px;
+  display: flex; justify-content: flex-end; gap: 4px;
   max-width: 50%; min-width: 12px; overflow: hidden; padding: 2px;
 }
 .activity .pips:empty { display: none; }
-.activity .pips + .count { margin-left: 0; }
 .pip {
   width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); opacity: .75;
   transition: transform .2s var(--ease), opacity .2s var(--ease);
@@ -470,19 +469,17 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   margin-left: 42px; max-width: 858px; width: calc(100% - 42px);
   overflow: hidden;
 }
-.diff summary { cursor: pointer; display: flex; gap: 8px; align-items: center; font-size: var(--fs-md); transition: background .15s var(--ease); }
-.diff summary:hover { background: var(--panel-2); }
 /* badge + chevron are one flex item, so they always wrap together and stay right-aligned */
 .diff summary .diff-meta { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; }
 .diff summary .sha {
   color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-sm);
   padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line);
 }
-.diff .files { padding: 0 16px 12px; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; } /* long paths would be clipped by overflow:hidden */
+.diff .files { padding: 0 16px 12px; font-size: var(--fs-sm); line-height: 1.75; color: var(--muted); overflow-wrap: anywhere; }
 .diff summary .sha { flex: none; }
 /* Narrow widths / long model names: the title wraps inside itself, and the badge + chevron
    drop to a second line (still right-aligned) instead of being clipped by overflow:hidden. */
-.diff summary { flex-wrap: wrap; row-gap: 4px; }
+.diff summary { flex-wrap: wrap; row-gap: 4px; font-size: var(--fs-md); }
 .diff summary .diff-title { min-width: 0; overflow-wrap: anywhere; }
 .diff pre { margin: 0; max-height: 480px; overflow: auto; font: var(--fs-sm)/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; border-top: 1px solid var(--line); background: var(--bg); padding: 6px 0; }
 .diff pre span { display: block; padding: 0 16px; white-space: pre; }
