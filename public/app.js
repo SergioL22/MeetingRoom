@@ -273,7 +273,7 @@ async function refreshMeetings() {
       options.setAttribute('aria-controls', remove.id);
       remove.textContent = 'Delete meeting';
       remove.setAttribute('aria-label', `Delete meeting: ${meeting.title}`);
-      const setExpanded = (expanded) => {
+      let setExpanded = (expanded) => {
         options.setAttribute('aria-expanded', String(expanded));
         remove.classList.toggle('hidden', !expanded);
       };
@@ -293,8 +293,26 @@ async function refreshMeetings() {
         options.focus();
         deleteMeeting(meeting);
       });
+      // "Start again with this team": Build meetings only, and only if the server sent the setup
+      // (needs a restart after the lib/room.js change).
+      const reuse = document.createElement('button');
+      reuse.type = 'button';
+      reuse.className = 'meeting-reuse hidden';
+      reuse.textContent = 'Start again with this team';
+      reuse.setAttribute('aria-label', `Start a new meeting with the team from: ${meeting.title}`);
+      const canReuse = roomMode === 'build' && Array.isArray(meeting.setup?.team);
+      reuse.addEventListener('click', () => {
+        setExpanded(false);
+        reuseMeetingSetup(meeting);
+      });
+      const setExpandedBase = setExpanded;
+      setExpanded = (expanded) => {
+        setExpandedBase(expanded);
+        reuse.classList.toggle('hidden', !expanded || !canReuse);
+      };
+      setExpanded(false);
       item.className = 'meeting-row';
-      item.append(button, options, remove);
+      item.append(button, options, reuse, remove);
       return item;
     }));
     status.textContent = sessions.length ? '' : 'No saved meetings yet.';
@@ -310,6 +328,34 @@ async function refreshMeetings() {
     status.textContent = err.message;
     status.classList.remove('hidden');
   }
+}
+
+// Prefills the Build setup form from a past meeting: project, team + models, lead and round
+// settings. The goal is left empty on purpose; a meeting that is open (but not running) is
+// closed first via "new", the same as the New meeting button.
+async function reuseMeetingSetup(meeting) {
+  const s = meeting.setup;
+  if (!s || state.status === 'running') return;
+  const team = (s.team || []).filter((m) => Object.hasOwn(TEAM_PROVIDERS, m?.provider))
+    .map((m) => ({ provider: m.provider, model: String(m.model || '') }));
+  if (team.length < TEAM_MIN || team.length > TEAM_MAX) return;
+  try {
+    if (state.config) await api('new');
+  } catch (err) { alert(err.message); return; }
+  selectRoomMode('build');
+  setupTeam = team;
+  const leadIndex = setupTeamMembers().findIndex(({ id }) => id === s.lead);
+  leadRow = setupTeam[Math.max(0, leadIndex)];
+  const f = $('#setup');
+  if (meeting.project) f.project.value = meeting.project;
+  f.goal.value = '';
+  if (Number.isFinite(s.roundSize)) f.maxTurns.value = s.roundSize;
+  if (typeof s.autoExtend === 'boolean') f.autoExtend.checked = s.autoExtend;
+  if (typeof s.waitForUser === 'boolean') f.waitForUser.checked = s.waitForUser;
+  if (typeof s.checkpoint === 'boolean') f.checkpoint.checked = s.checkpoint;
+  teamChanged(true);
+  $('#setupError').textContent = '';
+  f.goal.focus();
 }
 
 async function openMeeting(meeting) {
