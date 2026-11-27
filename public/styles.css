@@ -248,7 +248,12 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   display: flex; flex-direction: column; gap: 12px;
 }
 .side > * { flex-shrink: 0; }
-.stage { --stage-gutter: 32px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+/* --entry-width is the reading column. --stage-inline pads the timeline and composer so that column is
+   centered in wide windows (no empty band on the right), falling back to the gutter in narrow ones. */
+.stage {
+  --stage-gutter: 32px; --entry-width: 960px;
+  --stage-inline: max(var(--stage-gutter), calc((100% - var(--entry-width)) / 2));
+  flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .transcript-search {
   display: flex; flex-wrap: wrap; flex: none; align-items: center; gap: 6px;
   padding: 8px var(--stage-gutter); border-bottom: 1px solid var(--line); background: var(--panel);
@@ -504,11 +509,10 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 
 /* ---- timeline ---- */
 .timeline {
-  --entry-width: 900px;
   --entry-avatar-size: 30px;
   --entry-gap: 12px;
   --entry-indent: calc(var(--entry-avatar-size) + var(--entry-gap));
-  flex: 1; overflow-y: auto; padding: 24px var(--stage-gutter) 32px;
+  flex: 1; overflow-y: auto; padding: 24px var(--stage-inline) 32px;
   display: flex; flex-direction: column; gap: 20px;
 }
 /* `.empty` is also used as `.diff.empty`, so scope the welcome-screen rules. */
@@ -776,7 +780,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 .composer {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: end;
-  padding: 16px var(--stage-gutter) 20px; border-top: 1px solid var(--line); background: var(--bg);
+  padding: 16px var(--stage-inline) 20px; border-top: 1px solid var(--line); background: var(--bg);
 }
 .composer > :is(textarea, select, button) { min-height: var(--button-height-lg); border-radius: var(--radius-sm); }
 .composer textarea {
