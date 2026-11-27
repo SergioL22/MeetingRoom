@@ -687,6 +687,7 @@ function renderUsage(who) {
 
 // "Claude weekly limit" section: the user's stop point (applies to every meeting).
 function renderPrefs() {
+  renderPhoneAlerts();
   const stopAt = state.prefs?.weeklyStopPercent ?? null;
   const on = stopAt != null;
   const box = $('#weeklyStopPct');
@@ -713,6 +714,57 @@ $('#weeklyStopPct').addEventListener('change', (e) => {
   if (!Number.isFinite(n) || n < 1 || n > 100) { alert('Pick a whole number from 1 to 100.'); renderPrefs(); return; }
   savePrefs({ weeklyStopPercent: n });
 });
+
+const phoneTopic = $('#phoneTopic');
+const phoneSave = $('#phoneSave');
+const phoneTest = $('#phoneTest');
+const phoneAlertStatus = $('#phoneAlertStatus');
+let phoneBusy = false;
+
+function renderPhoneAlerts() {
+  const ready = Object.hasOwn(state.prefs ?? {}, 'ntfyTopic');
+  const saved = state.prefs?.ntfyTopic ?? '';
+  if (phoneTopic.value === phoneTopic.defaultValue) phoneTopic.value = saved;
+  phoneTopic.defaultValue = saved;
+  const edited = phoneTopic.value.trim() !== saved;
+  phoneTopic.disabled = !ready || phoneBusy;
+  phoneSave.disabled = phoneTopic.disabled || !edited;
+  phoneTest.disabled = phoneTopic.disabled || edited || !saved;
+  if (state.prefs && !ready) phoneAlertStatus.textContent = 'Restart Meeting Room to enable phone alerts.';
+}
+
+async function updatePhoneAlerts(test) {
+  if ((test ? phoneTest : phoneSave).disabled) return;
+  const topic = phoneTopic.value.trim();
+  phoneBusy = true;
+  phoneAlertStatus.textContent = test ? 'Sending test…' : 'Saving…';
+  renderPhoneAlerts();
+  try {
+    if (test) {
+      await api('phone-test');
+      phoneAlertStatus.textContent = 'Test sent. Check the ntfy app on your phone.';
+    } else {
+      await api('prefs', { ntfyTopic: topic });
+      phoneTopic.value = topic;
+      phoneAlertStatus.textContent = topic ? 'Topic saved. You can now send a test.' : 'Phone alerts are off.';
+    }
+  } catch (error) {
+    phoneAlertStatus.textContent = error.message;
+  } finally {
+    phoneBusy = false;
+    renderPhoneAlerts();
+  }
+}
+
+phoneTopic.addEventListener('input', () => {
+  phoneAlertStatus.textContent = '';
+  renderPhoneAlerts();
+});
+$('#phoneAlerts').addEventListener('submit', (event) => {
+  event.preventDefault();
+  updatePhoneAlerts(false);
+});
+phoneTest.addEventListener('click', () => updatePhoneAlerts(true));
 
 // Show/hide a turn's raw CLI output in a panel right under its divider.
 async function toggleRawLog(divider, btn, rawLog) {

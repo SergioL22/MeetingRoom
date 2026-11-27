@@ -240,11 +240,11 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   color: var(--text); font-size: var(--fs-sm); font-weight: 600;
 }
 .setup label:not(.check) { display: block; min-width: 0; margin-bottom: 16px; }
-.setup input:not([type="checkbox"]), .setup textarea, .setup select, .live-settings input[type="number"] {
+.setup input:not([type="checkbox"]), .setup textarea, .setup select, .live-settings input[type="number"], .phone-alerts input {
   border-radius: var(--radius-sm); border: 1px solid var(--field-line);
   background: var(--bg); color: var(--text);
 }
-.setup input:not([type="checkbox"]), .setup textarea, .setup select {
+.setup input:not([type="checkbox"]), .setup textarea, .setup select, .phone-alerts input {
   display: block; width: 100%; min-height: 32px; margin-top: 4px;
   padding: 6px 8px; font-size: var(--fs-sm); font-weight: 400;
 }
@@ -264,6 +264,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .usage-guard .pct-field { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--text); }
 .usage-guard input[type="number"] { width: 64px; }
 .usage-guard input:disabled { opacity: .5; }
+.phone-alert-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .setup .error:empty, .live-settings .hint:empty { display: none; }
 /* team picker: one compact row per AI (provider · model · remove) */
 .team-picker { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }

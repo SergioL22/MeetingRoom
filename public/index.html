@@ -82,6 +82,19 @@
         <p class="hint left" id="weeklyStopHint"></p>
       </section>
 
+      <form class="live-settings phone-alerts" id="phoneAlerts" aria-labelledby="phoneAlertsHeading">
+        <h2 id="phoneAlertsHeading">Phone alerts</h2>
+        <label for="phoneTopic">ntfy topic name</label>
+        <input id="phoneTopic" type="text" maxlength="64" autocomplete="off" autocapitalize="none"
+          spellcheck="false" aria-describedby="phoneAlertsHint" disabled />
+        <p class="hint left" id="phoneAlertsHint">Enter the same private topic name you subscribed to in ntfy. Clear it and save to turn alerts off.</p>
+        <div class="phone-alert-actions">
+          <button type="submit" id="phoneSave" disabled>Save</button>
+          <button type="button" id="phoneTest" disabled>Send test</button>
+        </div>
+        <p class="hint left" id="phoneAlertStatus" role="status"></p>
+      </form>
+
       <!-- Chat setup: renderChrome() moves the shared .team-picker in here on the Chat tab. -->
       <section id="chatSetup" class="setup hidden" aria-labelledby="chatSetupHeading">
         <h2 id="chatSetupHeading">Start a chat</h2>
