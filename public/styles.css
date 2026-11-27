@@ -1,21 +1,21 @@
 :root {
-  --bg: #161615;
-  --panel: #1e1e1c;
-  --panel-2: #252522;
-  --panel-3: #2e2e2a;
+  --bg: #16171b;
+  --panel: #1e2026;
+  --panel-2: #252831;
+  --panel-3: #2e323d;
   /* minimal pass: hairline, translucent lines so every surface blends into the one beneath it */
   --line: #ffffff12;
   --line-strong: #ffffff24;
   --line-hover: #ffffff3d;   /* hover borders on buttons and scrollbar thumbs */
   --field-line: #ffffff66;
-  --text: #efede8;
-  --muted: #aaa9a2;
+  --text: #edeef3;
+  --muted: #a9adba;
   --accent: #a99bff;       /* neutral violet, not any AI vendor's color: text/borders/focus on dark */
   --accent-hover: #c2b8ff;
   --accent-soft: #a99bff1f;
-  --accent-strong: #e8e9e6;
+  --accent-strong: #e8e9f0;
   --accent-strong-hover: #fff;
-  --accent-ink: #1a1b19;
+  --accent-ink: #1a1b22;
   --room-gradient: linear-gradient(135deg, #5b4fd6, #2c2f4a);
   --fs-xs: 11px;
   --fs-sm: 12px;
@@ -50,8 +50,8 @@ body {
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 input, select, textarea { transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
-::placeholder { color: #7d7c75; }
-::selection { background: #a99bff55; }
+::placeholder { color: #8a8e9c; }
+::selection { background: color-mix(in srgb, var(--accent) 33%, transparent); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: var(--line-hover); }
@@ -147,7 +147,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
   box-shadow: 0 24px 60px #00000080, 0 2px 6px #0000004d;
 }
-.confirm-dialog::backdrop { background: #0b0b0ab3; backdrop-filter: blur(2px); }
+.confirm-dialog::backdrop { background: #000000b3; backdrop-filter: blur(2px); }
 .confirm-dialog[open] { animation: dialog-in .16s var(--ease); }
 .confirm-dialog form { padding: 22px 22px 18px; }
 .confirm-dialog h2 { margin: 0 0 8px; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
@@ -298,12 +298,9 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .team-picker li {
   display: grid; grid-template-columns: minmax(84px, 7rem) minmax(0, 1fr) 32px; gap: 6px; align-items: center;
 }
-/* provider colour sits on the select's left edge instead of costing a grid column */
 .team-picker .team-dot { display: none; }
 .setup .team-picker :is(select, input), .team-picker .team-remove { height: 32px; }
 .setup .team-picker select, .setup .team-picker input { margin-top: 0; padding: 0 8px; line-height: 30px; }
-.setup .team-picker select:not(.team-model) { border-left: 3px solid var(--claude); padding-left: 7px; }
-.setup .team-picker li[data-provider="codex"] select:not(.team-model) { border-left-color: var(--codex); }
 .setup .team-picker select.team-model { text-overflow: ellipsis; min-width: 0; }
 /* "Other…" model id box gets its own full-width line under the row */
 .team-picker .team-custom { grid-column: 1 / -1; }
@@ -484,7 +481,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .pip.think { background: #a78bfa; }
 .pip.read { background: #60a5fa; }
 .pip.search { background: #fbbf24; }
-.pip.edit { background: var(--codex); }
+.pip.edit { background: var(--add-text); }
 .pip.run { background: var(--accent); }
 .pip.live { opacity: 1; transform: scale(1.35); animation: pulse 1.2s ease-in-out infinite; }
 .spinner {
