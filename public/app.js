@@ -483,7 +483,19 @@ function scrollDown(force) {
   if (force) {
     t.scrollTop = t.scrollHeight;
     $('#newMessagesBtn').classList.add('hidden');
+    jumpHasNew = false;
   }
+}
+// The jump button shows whenever you've scrolled well away from the bottom.
+// It reads "New messages" if something arrived since, otherwise "Latest message".
+let jumpHasNew = false;
+function showJump(hasNew) {
+  if (hasNew) jumpHasNew = true;
+  const btn = $('#newMessagesBtn');
+  const label = jumpHasNew ? '↓ New messages' : '↓ Latest message';
+  // Only touch the text when it changes: the button sits in a live region.
+  if (btn.textContent !== label) btn.textContent = label;
+  btn.classList.remove('hidden');
 }
 
 // ---- pinned decisions: per meeting, saved in localStorage by timeline entry id ----
@@ -673,7 +685,7 @@ function renderEntry(e, live) {
   }
   if (stick || live === 'force') scrollDown(true);
   else if (live && t.childElementCount > previousCount) {
-    $('#newMessagesBtn').classList.remove('hidden');
+    showJump(true);
   }
 }
 
@@ -1237,9 +1249,15 @@ document.addEventListener('keydown', (event) => {
 });
 
 $('#timeline').addEventListener('scroll', () => {
-  if (!nearBottom()) return;
-  if (document.activeElement === $('#newMessagesBtn')) $('#timeline').focus({ preventScroll: true });
+  const t = $('#timeline');
+  if (!nearBottom()) {
+    // Offer the jump once you're more than about one screen above the latest message.
+    if (t.scrollHeight - t.scrollTop - t.clientHeight > t.clientHeight * 0.75) showJump(false);
+    return;
+  }
+  if (document.activeElement === $('#newMessagesBtn')) t.focus({ preventScroll: true });
   $('#newMessagesBtn').classList.add('hidden');
+  jumpHasNew = false;
 });
 $('#taskStrip').addEventListener('click', (ev) => {
   const strip = ev.currentTarget;
