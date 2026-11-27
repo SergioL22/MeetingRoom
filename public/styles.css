@@ -172,16 +172,21 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .stage { --stage-gutter: 32px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
 /* ---- participants ---- */
-.people { display: grid; gap: 8px; }
+/* one "team" card with a row per member, so 2-4 AIs read as one group, none favored */
+.people {
+  display: grid; gap: 2px; padding: 6px;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel);
+}
 .person {
   display: flex; gap: 12px; align-items: flex-start;
-  padding: 12px; border-radius: var(--radius); border: 1px solid var(--line);
-  background: var(--panel);
+  padding: 10px; border-radius: var(--radius); border: 1px solid transparent;
+  background: transparent;
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
 .person.claude-glow { --speaker-color: var(--claude); }
 .person.codex-glow { --speaker-color: var(--codex); }
 .person.speaking {
+  background: var(--panel-2);
   border-color: var(--speaker-color, var(--accent));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--speaker-color, var(--accent)) 20%, transparent);
 }
@@ -194,12 +199,17 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .avatar.you { background: var(--you); font-size: var(--fs-sm); }
 .avatar.small { width: 30px; height: 30px; font-size: var(--fs-sm); }
 .person .avatar {
+  width: 34px; height: 34px; font-size: var(--fs-md);
   border-radius: var(--radius);
   color: var(--bg);
 }
 .info { flex: 1; min-width: 0; }
 .name { font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
-.vendor { color: var(--muted); font-weight: 400; font-size: var(--fs-sm); margin-left: 4px; }
+.vendor {
+  display: inline-block; margin-left: 4px; padding: 0 6px; vertical-align: 1px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  color: var(--muted); font-weight: 500; font-size: var(--fs-xs); line-height: 16px;
+}
 .role { color: var(--muted); font-size: var(--fs-sm); }
 .state { font-size: var(--fs-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state.working { color: var(--text); }
