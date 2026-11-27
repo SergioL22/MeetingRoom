@@ -494,7 +494,8 @@ function renderEntry(e, live) {
         const box = el(`<details class="activity"><summary><span class="spinner"></span>
           <span class="label">${esc(nameOf(e.who))} is ${quirkyVerb().toLowerCase()}…</span><span class="pips" aria-hidden="true"></span><span class="count"></span></summary><ol></ol></details>`);
         t.append(box);
-        openActivity = { who: e.who, el: box, list: box.querySelector('ol'), pips: box.querySelector('.pips'), count: 0 };
+        openActivity = { who: e.who, el: box, list: box.querySelector('ol'), pips: box.querySelector('.pips'), count: 0, started: Date.parse(e.time) };
+        if (live) setPresence(e.who, 'Starting the turn', 0);
         if (!live) { /* replay: closed when its message arrives */ }
       }
       break;
@@ -512,6 +513,7 @@ function renderEntry(e, live) {
         const verb = quirkyVerb(e.text);
         openActivity.el.querySelector('.label').textContent = `${nameOf(e.who)} is ${verb.toLowerCase()}…`;
         setPersonState(e.who, `${verb}…`, true, e.text); // hover shows the real step
+        setPresence(e.who, e.text, openActivity.count);
       }
       break;
 
@@ -571,6 +573,26 @@ function setPersonState(who, text, working, title = text) {
   s.classList.toggle('working', working);
 }
 
+// Live presence on the speaking member's card: the real current step, a step count and
+// a turn timer. Visual only (aria-hidden): the .state line already speaks for screen readers.
+function setPresence(who, step, count) {
+  const box = $(`#person-${who} .presence`);
+  if (!box) return;
+  box.querySelector('.presence-step').textContent = step;
+  box.dataset.count = count;
+  tickPresence();
+}
+function tickPresence() {
+  if (!openActivity || !Number.isFinite(openActivity.started)) return;
+  const box = $(`#person-${openActivity.who}.speaking .presence`);
+  if (!box) return;
+  const secs = Math.max(0, Math.floor((Date.now() - openActivity.started) / 1000));
+  const time = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  const count = Number(box.dataset.count || openActivity.count);
+  box.querySelector('.presence-meta').textContent = `${count} step${count === 1 ? '' : 's'} · ${time}`;
+}
+setInterval(tickPresence, 1000);
+
 let shownTeamKey;
 let shownSetupRows;
 let shownChoosing;
@@ -607,6 +629,7 @@ function renderTeamControls(team) {
         <div class="name">${esc(title)} <span class="model-badge" title="${esc(model || 'CLI default model')}">${esc(modelLabel(provider, model))}</span> <span class="vendor">${esc(PROVIDERS[provider] || '')}</span></div>
         <div class="role" id="role-${id}"></div>
         <div class="state" id="state-${id}">Waiting</div>
+        <div class="presence" aria-hidden="true"><span class="eq"><i></i><i></i><i></i></span><span class="presence-step"></span><span class="presence-meta"></span></div>
         <div class="person-usage" id="usage-${id}"></div>
       </div>
     </div>`);
@@ -816,6 +839,11 @@ function renderChrome() {
     const card = $(`#person-${who}`);
     const isSpeaking = has && status === 'running' && speaking === who;
     card.classList.toggle('speaking', isSpeaking);
+    if (isSpeaking && openActivity?.who === who) {
+      // After a full re-render (renderTeamControls rebuilds cards) refill from the open turn.
+      const step = card.querySelector('.presence-step');
+      if (!step.textContent) setPresence(who, openActivity.list.lastElementChild?.textContent || 'Starting the turn', openActivity.count);
+    }
     if (isSpeaking) {
       const st = $(`#state-${who}`);
       if (!st.classList.contains('working')) { st.innerHTML = `<span class="dots">${quirkyVerb()}</span>`; st.classList.add('working'); }

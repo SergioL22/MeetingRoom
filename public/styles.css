@@ -316,6 +316,39 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .role { color: var(--muted); font-size: var(--fs-sm); }
 .state { font-size: var(--fs-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state.working { color: var(--text); }
+
+/* ---- live presence: only on the member who is speaking ---- */
+.presence { display: none; }
+.person.speaking .presence {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px;
+  margin-top: 6px; padding: 6px 8px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--speaker-color, var(--accent)) 10%, transparent);
+}
+.presence-step {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: var(--fs-xs); color: var(--text);
+}
+.presence-meta { grid-column: 2; color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.presence-meta:empty { display: none; }
+/* three-bar "talking" meter in the speaker's color */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--speaker-color, var(--accent)); transform-origin: bottom; animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.35s; }
+.eq i:nth-child(3) { animation-delay: -.7s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+/* breathing halo around the speaking avatar */
+.person.speaking .avatar::after {
+  content: ''; position: absolute; inset: -3px; border-radius: calc(var(--radius) + 3px);
+  border: 2px solid var(--speaker-color, var(--accent)); opacity: .9;
+  animation: halo 2s ease-in-out infinite;
+}
+@keyframes halo { 0%, 100% { opacity: .9; transform: scale(1); } 50% { opacity: .35; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .eq i { animation: none; }
+  .eq i:nth-child(1) { transform: scaleY(.5); }
+  .eq i:nth-child(3) { transform: scaleY(.7); }
+  .person.speaking .avatar::after { animation: none; }
+}
 .person-usage {
   display: grid; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
   color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; overflow-wrap: anywhere;
