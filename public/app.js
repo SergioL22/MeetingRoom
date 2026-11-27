@@ -612,8 +612,10 @@ function renderEntry(e, live) {
       const queuedNote = e.queued
         ? `<span class="queued-note">${recipient ? `Queued for ${esc(recipient)}` : 'Queued for the next turn'}</span>`
         : '';
-      t.append(el(`<div class="entry user" data-sender="user"><div class="avatar small you">You</div><div class="body">
-        <div class="who">You<time>${timeOf(e.time)}</time></div><div class="bubble">${queuedNote}${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}${e.attachments?.length ? `<span class="attachment-count">${e.attachments.length} image${e.attachments.length === 1 ? '' : 's'} attached</span>` : ''}</div></div></div>`));
+      const entry = el(`<div class="entry user" data-sender="user"><div class="avatar small you">You</div><div class="body">
+        <div class="who">${e.text ? '<button type="button" class="copy-turn" aria-label="Copy your message">Copy</button>' : ''}You<time>${timeOf(e.time)}</time></div><div class="bubble">${queuedNote}${e.label ? `<span class="goal-tag">${esc(e.label)}</span>` : ''}${markdown(e.text)}${e.attachments?.length ? `<span class="attachment-count">${e.attachments.length} image${e.attachments.length === 1 ? '' : 's'} attached</span>` : ''}</div></div></div>`);
+      entry.querySelector('.copy-turn')?.addEventListener('click', (ev) => copyTurn(ev.currentTarget, e.text));
+      t.append(entry);
       break;
     }
 
