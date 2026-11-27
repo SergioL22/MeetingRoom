@@ -98,6 +98,9 @@ const server = http.createServer(async (req, res) => {
       case '/api/continue': room.resume({ who: body.to }); break;
       case '/api/settings': room.updateSettings(body); break;
       case '/api/prefs': room.setPrefs(body); break;
+      case '/api/phone-test':
+        if (!(await room.testPhoneAlert())) throw new Error('ntfy.sh did not accept the alert. Check your internet connection.');
+        break;
       case '/api/pause': room.pause(); break;
       case '/api/stop': room.stop(); break;
       case '/api/new': if (room.status === 'running') throw new Error('Stop the meeting first.'); room.reset(); broadcast({ type: 'snapshot', state: room.snapshot() }); break;

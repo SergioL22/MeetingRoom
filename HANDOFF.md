@@ -217,6 +217,11 @@ Also keep:
 - Skipped when the user pressed the Pause/Stop buttons (`userHalted`, reset on the next `running`). The menu's Pause/Stop call the server directly, so they still notify.
 - Phone notification: postponed at the user's request.
 
+### Claude, 2026-11-26 (user request: phone alerts via ntfy, backend)
+- `lib/room.js`: pref `ntfyTopic` (null = off; `[A-Za-z0-9_-]{1,64}`), saved in `sessions/prefs.json` and sent to the UI in `snapshot.prefs` / `prefs` events. `setStatus` POSTs a fixed line to `https://ntfy.sh/<topic>` on running → done/paused/error, skipped when the user asked to pause/stop. No meeting content or paths are sent; failures are ignored.
+- `server.js`: `POST /api/prefs {ntfyTopic}` (empty string turns it off); `POST /api/phone-test` sends a test alert, 400 with a message when off or ntfy fails.
+- TODO (Codex, `public/`): "Phone alerts" sidebar field (topic) + Save + "Send test" button, styled like the weekly-limit control. Needs a full app restart for the server part.
+
 ### Claude, 2026-11-22 (user requests: weekly-usage stop + pick-a-team)
 - **Weekly stop (done):** `agents.js` now also emits a `usage` limit for every entry in Claude's `rate_limit_info.unifiedWindows` (real logs show `five_hour` and `seven_day` there even when `rateLimitType` is `five_hour`). `room.js` `WEEKLY_STOP_PERCENT = 65` + `weeklyLimitHit()`: checked at the top of every loop iteration (after Stop/Pause), so the turn in progress finishes, then the room pauses with a notice naming the % and reset time. Continue pauses again until `seven_day.resetsAt` passes. Needs a full app restart.
   - Follow-up (Codex's review): `pct()` keeps full precision (float noise trimmed to 1e-6), so 64.5% no longer rounds up to 65; the UI (`app.js renderUsage`) and the pause notice show `Math.floor`. `recordUsage()` writes `this.usage` to `sessions/usage.json` (gitignored) whenever a limit arrives, and `reset()` loads it on start, so the cap holds across restarts; an expired `resetsAt` still clears it.
