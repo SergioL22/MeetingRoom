@@ -1,5 +1,24 @@
 const TOKEN = document.querySelector('meta[name="room-token"]').content;
 const $ = (s) => document.querySelector(s);
+
+// ---- appearance: theme (system/dark/light) + accent, saved per window in localStorage ----
+const THEMES = ['system', 'dark', 'light'];
+const ACCENTS = ['violet', 'teal', 'rose', 'amber'];
+const systemLight = window.matchMedia('(prefers-color-scheme: light)');
+function readPref(key, allowed) {
+  try { const v = localStorage.getItem(key); return allowed.includes(v) ? v : allowed[0]; } catch { return allowed[0]; }
+}
+function applyAppearance() {
+  const theme = readPref('mr.theme', THEMES);
+  const accent = readPref('mr.accent', ACCENTS);
+  const light = theme === 'light' || (theme === 'system' && systemLight.matches);
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  if (accent === 'violet') delete document.documentElement.dataset.accent;
+  else document.documentElement.dataset.accent = accent;
+  return { theme, accent };
+}
+applyAppearance(); // before the first render, to keep the flash short
+systemLight.addEventListener('change', applyAppearance);
 const NAMES = { claude: 'Claude', codex: 'Codex', user: 'You' };
 const LETTER = { claude: 'C', codex: 'G', user: 'You' };
 const PROVIDERS = { claude: 'Anthropic', codex: 'OpenAI' };
@@ -1117,6 +1136,22 @@ $('#teamAddBtn').addEventListener('click', () => {
   setupTeam.push({ provider: 'claude', model: '' });
   teamChanged(true);
 });
+{
+  const { theme, accent } = applyAppearance();
+  const themeSelect = $('#themeSelect');
+  themeSelect.value = theme;
+  themeSelect.addEventListener('change', () => {
+    try { localStorage.setItem('mr.theme', themeSelect.value); } catch { /* optional */ }
+    applyAppearance();
+  });
+  for (const radio of document.querySelectorAll('#accentSwatches input[name="accent"]')) {
+    radio.checked = radio.value === accent;
+    radio.addEventListener('change', () => {
+      try { localStorage.setItem('mr.accent', radio.value); } catch { /* optional */ }
+      applyAppearance();
+    });
+  }
+}
 renderTeamPicker();
 renderTeamControls(visibleTeam());
 

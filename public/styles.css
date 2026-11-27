@@ -40,6 +40,61 @@
   color-scheme: dark;
 }
 
+/* ---- themes: app.js sets data-theme="light" and data-accent on <html> (saved in localStorage) ---- */
+:root[data-theme="light"] {
+  --bg: #f4f5f8;
+  --panel: #ffffff;
+  --panel-2: #eef0f4;
+  --panel-3: #e2e5ec;
+  --line: #0000001a;
+  --line-strong: #0000002b;
+  --line-hover: #00000052;
+  --field-line: #00000066;
+  --text: #1b1d24;          /* ~16:1 on white */
+  --muted: #5b6070;         /* ~6.3:1 on white, ~5.8:1 on --bg */
+  --accent: #5b4fd6;        /* ~6.3:1 on white */
+  --accent-hover: #4a3fc0;
+  --accent-soft: #5b4fd61a;
+  --accent-strong: #1b1d24;
+  --accent-strong-hover: #000;
+  --accent-ink: #fff;
+  --shadow: 0 4px 16px #0000001a, 0 1px 3px #00000014;
+  --danger: #c4232e;
+  --add: #1a7f371f;
+  --add-text: #1a7f37;      /* ~5:1 on white */
+  --del: #cf222e1a;
+  --del-text: #b42318;
+  color-scheme: light;
+}
+:root[data-theme="light"] ::placeholder { color: #6b7080; }
+:root[data-theme="light"] .pill.running { color: #1a7f37; }
+:root[data-theme="light"] .pill.paused { color: #8a5a00; }
+:root[data-theme="light"] .pill.done { color: #3451b2; }
+:root[data-theme="light"] .pill.error { color: #b42318; }
+:root[data-theme="light"] .pip.search { background: #d99a06; }
+
+/* accents: one dark-theme and one light-theme value each, none of them a vendor color */
+:root[data-accent="teal"] { --accent: #5ed3c4; --accent-hover: #8fe3d8; --accent-soft: #5ed3c41f; --room-gradient: linear-gradient(135deg, #0f766e, #22303a); }
+:root[data-accent="rose"] { --accent: #f49ac1; --accent-hover: #f8bad6; --accent-soft: #f49ac11f; --room-gradient: linear-gradient(135deg, #be185d, #2f2333); }
+:root[data-accent="amber"] { --accent: #f2c46d; --accent-hover: #f6d592; --accent-soft: #f2c46d1f; --room-gradient: linear-gradient(135deg, #a16207, #2f2a22); }
+:root[data-theme="light"][data-accent="teal"] { --accent: #0f766e; --accent-hover: #115e59; --accent-soft: #0f766e1a; }
+:root[data-theme="light"][data-accent="rose"] { --accent: #be185d; --accent-hover: #9d174d; --accent-soft: #be185d1a; }
+:root[data-theme="light"][data-accent="amber"] { --accent: #a16207; --accent-hover: #854d0e; --accent-soft: #a162071a; }
+
+/* appearance controls in Settings */
+.appearance .theme-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.appearance select { flex: 1; }
+.accent-swatches { display: flex; gap: 10px; border: 0; margin: 0; padding: 0; }
+.accent-swatches legend { padding: 0; margin-bottom: 8px; color: var(--muted); font-size: var(--fs-sm); }
+.accent-swatches label { position: relative; cursor: pointer; }
+.accent-swatches input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.accent-swatches span {
+  display: block; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--swatch); box-shadow: 0 0 0 1px var(--line-strong);
+}
+.accent-swatches input:checked + span { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text); }
+.accent-swatches input:focus-visible + span { box-shadow: var(--focus); }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {

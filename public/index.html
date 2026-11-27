@@ -90,6 +90,24 @@
 
       <details class="side-settings">
         <summary>Settings</summary>
+        <!-- Saved in this window's localStorage; applied by applyAppearance() in app.js. -->
+        <section class="live-settings appearance" aria-labelledby="appearanceHeading">
+          <h2 id="appearanceHeading">Appearance</h2>
+          <label class="theme-row" for="themeSelect">Theme
+            <select id="themeSelect">
+              <option value="system">Match system</option>
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
+          <fieldset class="accent-swatches" id="accentSwatches">
+            <legend>Accent color</legend>
+            <label title="Violet"><input type="radio" name="accent" value="violet" aria-label="Violet" /><span style="--swatch:#8b7cf6"></span></label>
+            <label title="Teal"><input type="radio" name="accent" value="teal" aria-label="Teal" /><span style="--swatch:#2bb3a3"></span></label>
+            <label title="Rose"><input type="radio" name="accent" value="rose" aria-label="Rose" /><span style="--swatch:#e0609a"></span></label>
+            <label title="Amber"><input type="radio" name="accent" value="amber" aria-label="Amber" /><span style="--swatch:#dca13a"></span></label>
+          </fieldset>
+        </section>
         <!-- Applies to every meeting; saved in sessions/prefs.json. -->
         <section class="live-settings usage-guard" id="usageGuard">
           <h2>Claude weekly limit</h2>
