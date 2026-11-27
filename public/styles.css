@@ -531,6 +531,12 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 
 /* ---- composer ---- */
+.timeline-jump { position: relative; z-index: 1; }
+.timeline-jump button {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; border-color: var(--accent); color: var(--accent);
+  background: var(--panel); border-radius: 999px;
+}
 .composer {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: end;
   padding: 16px var(--stage-gutter) 20px; border-top: 1px solid var(--line); background: var(--bg);

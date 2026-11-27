@@ -145,12 +145,15 @@
     </aside>
 
     <main class="stage">
-      <div class="timeline" id="timeline">
+      <div class="timeline" id="timeline" tabindex="-1">
         <div class="empty" id="emptyState">
           <div class="empty-icon">◎</div>
           <h1>Your AI team, working together</h1>
           <p>Say hello in the box below to start chatting, or give them a goal on the left. You'll see every message, action and code change here as it happens.</p>
         </div>
+      </div>
+      <div class="timeline-jump" aria-live="polite">
+        <button type="button" id="newMessagesBtn" class="hidden">&#8595; New messages</button>
       </div>
       <form class="composer" id="composer">
         <div class="attachment-previews hidden" id="attachmentPreviews" aria-label="Pasted images"></div>

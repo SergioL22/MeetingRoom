@@ -386,7 +386,10 @@ function nearBottom() {
 }
 function scrollDown(force) {
   const t = $('#timeline');
-  if (force) t.scrollTop = t.scrollHeight;
+  if (force) {
+    t.scrollTop = t.scrollHeight;
+    $('#newMessagesBtn').classList.add('hidden');
+  }
 }
 
 function el(html) {
@@ -410,6 +413,7 @@ function renderEntry(e, live) {
   const t = $('#timeline');
   const stick = nearBottom();
   $('#emptyState')?.remove();
+  const previousCount = t.childElementCount;
 
   switch (e.kind) {
     case 'user': {
@@ -492,6 +496,9 @@ function renderEntry(e, live) {
       break;
   }
   if (stick || live === 'force') scrollDown(true);
+  else if (live && t.childElementCount > previousCount) {
+    $('#newMessagesBtn').classList.remove('hidden');
+  }
 }
 
 function renderPatch(patch) {
@@ -809,6 +816,16 @@ function renderAll() {
 }
 
 // ---- wiring -----------------------------------------------------------------
+
+$('#timeline').addEventListener('scroll', () => {
+  if (!nearBottom()) return;
+  if (document.activeElement === $('#newMessagesBtn')) $('#timeline').focus({ preventScroll: true });
+  $('#newMessagesBtn').classList.add('hidden');
+});
+$('#newMessagesBtn').addEventListener('click', () => {
+  $('#timeline').focus({ preventScroll: true });
+  scrollDown(true);
+});
 
 function selectRoomMode(mode) {
   if (mode === roomMode) return;
