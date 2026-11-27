@@ -392,6 +392,18 @@ function scrollDown(force) {
   }
 }
 
+// Copies the message's original markdown (including the NEXT/DONE line) so it can be quoted exactly.
+async function copyTurn(btn, text) {
+  clearTimeout(btn.resetTimer);
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'Copied';
+  } catch {
+    btn.textContent = 'Copy failed';
+  }
+  btn.resetTimer = setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+}
+
 function el(html) {
   const d = document.createElement('div');
   d.innerHTML = html.trim();
@@ -467,10 +479,12 @@ function renderEntry(e, live) {
       closeActivity();
       const { body, handoff } = splitHandoff(e.text);
       const provider = activeTeam().find((member) => member.id === e.who)?.provider;
-      t.append(el(`<div class="entry ${provider || ''}"><div class="avatar small ${provider || ''}">${LETTER[provider] || '?'}</div><div class="body">
-        <div class="who">${esc(nameOf(e.who))}<time>${timeOf(e.time)}</time></div>
+      const entry = el(`<div class="entry ${provider || ''}"><div class="avatar small ${provider || ''}">${LETTER[provider] || '?'}</div><div class="body">
+        <div class="who">${esc(nameOf(e.who))}<time>${timeOf(e.time)}</time><button type="button" class="copy-turn" aria-label="Copy ${esc(nameOf(e.who))}'s message">Copy</button></div>
         <div class="bubble">${markdown(body)}${handoff ? `<div class="handoff"><b>${handoff.kind === 'DONE' ? '✓ Done' : `→ Next for ${esc(nameOf(nextMember(e.who)))}`}:</b> ${inline(handoff.text)}</div>` : ''}</div>
-        </div></div>`));
+        </div></div>`);
+      entry.querySelector('.copy-turn').addEventListener('click', (ev) => copyTurn(ev.currentTarget, e.text));
+      t.append(entry);
       break;
     }
 

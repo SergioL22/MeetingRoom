@@ -391,6 +391,17 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .entry.claude .bubble {
   font: 15px/1.6 Georgia, "Times New Roman", serif;
 }
+/* quiet copy chip: shows on hover or keyboard focus of the message, so it stays out of the way */
+.entry .who .copy-turn {
+  min-height: 20px; margin-left: auto; padding: 0 8px; align-self: center;
+  border: 1px solid var(--line); border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: var(--fs-xs); font-weight: 500; cursor: pointer;
+  opacity: 0; transition: opacity .15s var(--ease);
+}
+.entry:hover .copy-turn, .entry:focus-within .copy-turn { opacity: 1; }
+.entry .who .copy-turn:hover { color: var(--text); border-color: var(--accent); }
+.entry .who .copy-turn:focus-visible { opacity: 1; outline: none; box-shadow: var(--focus); }
+@media (hover: none) { .entry .who .copy-turn { opacity: 1; } }
 .entry.claude .who { color: color-mix(in srgb, var(--claude) 55%, var(--text)); }
 .entry.codex .who { color: color-mix(in srgb, var(--codex) 55%, var(--text)); }
 .entry.user { align-self: flex-end; flex-direction: row-reverse; max-width: 720px; }
