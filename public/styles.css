@@ -417,7 +417,9 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 :is(.activity, .diff) > summary {
   cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center;
-  border-radius: var(--radius-sm); transition: background .15s var(--ease);
+  /* the card's radius minus its 1px border, so the hover fill follows the card's corners
+     (.activity has no overflow:hidden to clip a smaller radius) */
+  border-radius: calc(var(--radius) - 1px); transition: background .15s var(--ease);
 }
 :is(.activity, .diff) > summary::-webkit-details-marker { display: none; }
 :is(.activity, .diff) > summary:hover { background: var(--panel-2); color: var(--text); }
