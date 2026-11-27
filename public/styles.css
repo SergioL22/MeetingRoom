@@ -220,6 +220,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   border-radius: 999px; background: color-mix(in srgb, var(--speaker-color, var(--accent)) 18%, transparent);
   color: color-mix(in srgb, var(--speaker-color, var(--accent)) 55%, var(--text));
   font-weight: 600; font-size: var(--fs-xs); line-height: 16px; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; /* long custom model ids stay inside the sidebar */
 }
 .person .avatar {
   width: 34px; height: 34px; font-size: var(--fs-md);
@@ -566,6 +567,21 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 
 /* ---- composer ---- */
 .timeline-jump { position: relative; z-index: 1; }
+/* current task strip: one quiet line above the composer, click to expand */
+.task-strip {
+  display: flex; align-items: baseline; gap: 8px; min-height: 0;
+  width: calc(100% - 2 * var(--stage-gutter)); max-width: var(--entry-width); margin: 0 auto 8px;
+  padding: 7px 12px; border-radius: var(--radius); text-align: left;
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text); font-size: var(--fs-sm); font-weight: 400;
+}
+.task-strip:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.task-strip:focus-visible { outline: none; box-shadow: var(--focus); }
+.task-strip-label { flex: none; color: var(--accent-hover); font-weight: 650; }
+.task-strip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-strip.expanded .task-strip-text { white-space: normal; overflow-wrap: anywhere; }
+.task-strip.done { background: var(--add); border-color: color-mix(in srgb, var(--add-text) 25%, transparent); }
+.task-strip.done .task-strip-label { color: var(--add-text); }
 .timeline-jump button {
   position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
   white-space: nowrap; border-color: var(--accent); color: var(--accent);

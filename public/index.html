@@ -156,6 +156,10 @@
       <div class="timeline-jump" aria-live="polite">
         <button type="button" id="newMessagesBtn" class="hidden">&#8595; New messages</button>
       </div>
+      <!-- Current task: the latest NEXT/DONE handoff, filled in by renderTaskStrip() in app.js. -->
+      <button type="button" class="task-strip hidden" id="taskStrip" aria-expanded="false">
+        <span class="task-strip-label"></span><span class="task-strip-text"></span>
+      </button>
       <form class="composer" id="composer">
         <div class="attachment-previews hidden" id="attachmentPreviews" aria-label="Pasted images"></div>
         <p class="attachment-error hidden" id="attachmentError" role="alert"></p>

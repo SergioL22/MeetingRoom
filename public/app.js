@@ -136,6 +136,7 @@ function connect() {
       if (startsTimeline) renderAll();
       else if (isCurrentRoom()) renderEntry(ev.entry, true);
       if (ev.entry.queued || ev.entry.kind === 'turn') renderChrome();
+      else if (ev.entry.kind === 'message') renderTaskStrip(isCurrentRoom());
     }
     else if (ev.type === 'status') {
       const wasCurrent = isCurrentRoom();
@@ -584,7 +585,7 @@ function renderTeamControls(team) {
     const card = el(`<div class="person ${provider}-glow" id="person-${id}" data-provider="${provider}" title="${esc(`${member.name} · ${PROVIDERS[provider] || ''}`)}">
       ${avatarHtml(member)}
       <div class="info">
-        <div class="name">${esc(title)} <span class="model-badge">${esc(modelLabel(provider, model))}</span> <span class="vendor">${esc(PROVIDERS[provider] || '')}</span></div>
+        <div class="name">${esc(title)} <span class="model-badge" title="${esc(model || 'CLI default model')}">${esc(modelLabel(provider, model))}</span> <span class="vendor">${esc(PROVIDERS[provider] || '')}</span></div>
         <div class="role" id="role-${id}"></div>
         <div class="state" id="state-${id}">Waiting</div>
         <div class="person-usage" id="usage-${id}"></div>
@@ -613,6 +614,35 @@ function renderTeamControls(team) {
     ? team[setupTeam.indexOf(selectedRow)]?.id ?? ''
     : team.some(({ id }) => id === selected) ? selected : '';
   for (const provider of Object.keys(PROVIDERS)) renderUsage(provider);
+}
+
+// Pins the latest AI message's NEXT/DONE line above the composer so the current task
+// stays visible after it scrolls out of the timeline. Click to show the full text.
+let shownTaskKey;
+function renderTaskStrip(has) {
+  const strip = $('#taskStrip');
+  let latest = null;
+  if (has) {
+    for (let i = state.timeline.length - 1; i >= 0; i--) {
+      const item = state.timeline[i];
+      if (item.kind !== 'message') continue;
+      const { handoff } = splitHandoff(item.text);
+      if (handoff) latest = { ...handoff, who: item.who };
+      break; // only the newest AI message counts; a reply without a handoff clears the strip
+    }
+  }
+  const key = latest ? JSON.stringify([latest, nameOf(nextMember(latest.who))]) : '';
+  if (key === shownTaskKey) return;
+  shownTaskKey = key;
+  strip.classList.toggle('hidden', !latest);
+  strip.classList.remove('expanded');
+  strip.setAttribute('aria-expanded', 'false');
+  if (!latest) return;
+  const done = latest.kind === 'DONE';
+  strip.classList.toggle('done', done);
+  strip.querySelector('.task-strip-label').textContent = done ? '✓ Done' : `→ Next for ${nameOf(nextMember(latest.who))}`;
+  strip.querySelector('.task-strip-text').innerHTML = inline(latest.text);
+  strip.title = 'Show or hide the full task';
 }
 
 function renderChrome() {
@@ -656,6 +686,7 @@ function renderChrome() {
   $('#continueBtn').classList.toggle('hidden', !has || chat || status === 'running');
   $('#newBtn').classList.toggle('hidden', !has || status === 'running');
   $('#newBtn').textContent = chat ? 'New chat' : 'New meeting';
+  renderTaskStrip(has);
   const projectLabel = $('#projectLabel');
   const projectPath = has && !chat ? config.project || '' : '';
   projectLabel.textContent = projectPath.split(/[\\/]/).filter(Boolean).pop() || projectPath;
@@ -858,6 +889,11 @@ $('#timeline').addEventListener('scroll', () => {
   if (!nearBottom()) return;
   if (document.activeElement === $('#newMessagesBtn')) $('#timeline').focus({ preventScroll: true });
   $('#newMessagesBtn').classList.add('hidden');
+});
+$('#taskStrip').addEventListener('click', (ev) => {
+  const strip = ev.currentTarget;
+  const open = strip.classList.toggle('expanded');
+  strip.setAttribute('aria-expanded', String(open));
 });
 $('#newMessagesBtn').addEventListener('click', () => {
   $('#timeline').focus({ preventScroll: true });
