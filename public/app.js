@@ -229,6 +229,9 @@ function updateMeetingButtons() {
   for (const button of $('#meetingList').querySelectorAll('.meeting-delete')) {
     button.disabled = openingMeeting || (state.status === 'running' && button.dataset.id === state.sessionId);
   }
+  for (const button of $('#meetingList').querySelectorAll('.meeting-reuse')) {
+    button.disabled = openingMeeting || state.status === 'running';
+  }
 }
 
 async function refreshMeetings() {
@@ -298,11 +301,14 @@ async function refreshMeetings() {
       const reuse = document.createElement('button');
       reuse.type = 'button';
       reuse.className = 'meeting-reuse hidden';
+      reuse.id = `meeting-reuse-${index}`;
       reuse.textContent = 'Start again with this team';
       reuse.setAttribute('aria-label', `Start a new meeting with the team from: ${meeting.title}`);
       const canReuse = roomMode === 'build' && Array.isArray(meeting.setup?.team);
+      if (canReuse) options.setAttribute('aria-controls', `${reuse.id} ${remove.id}`);
       reuse.addEventListener('click', () => {
         setExpanded(false);
+        options.focus();
         reuseMeetingSetup(meeting);
       });
       const setExpandedBase = setExpanded;
@@ -333,9 +339,10 @@ async function refreshMeetings() {
 // Prefills the Build setup form from a past meeting: project, team + models, lead and round
 // settings. The goal is left empty on purpose; a meeting that is open (but not running) is
 // closed first via "new", the same as the New meeting button.
+let focusReusedGoal = false;
 async function reuseMeetingSetup(meeting) {
   const s = meeting.setup;
-  if (!s || state.status === 'running') return;
+  if (!s || openingMeeting || state.status === 'running') return;
   const team = (s.team || []).filter((m) => Object.hasOwn(TEAM_PROVIDERS, m?.provider))
     .map((m) => ({ provider: m.provider, model: String(m.model || '') }));
   if (team.length < TEAM_MIN || team.length > TEAM_MAX) return;
@@ -353,9 +360,9 @@ async function reuseMeetingSetup(meeting) {
   if (typeof s.autoExtend === 'boolean') f.autoExtend.checked = s.autoExtend;
   if (typeof s.waitForUser === 'boolean') f.waitForUser.checked = s.waitForUser;
   if (typeof s.checkpoint === 'boolean') f.checkpoint.checked = s.checkpoint;
-  teamChanged(true);
   $('#setupError').textContent = '';
-  f.goal.focus();
+  focusReusedGoal = true;
+  teamChanged(true);
 }
 
 async function openMeeting(meeting) {
@@ -906,7 +913,12 @@ function renderChrome() {
   for (const button of document.querySelectorAll('[data-room-mode]')) {
     button.setAttribute('aria-pressed', String(button.dataset.roomMode === roomMode));
   }
-  $('#setup').classList.toggle('hidden', has || chat || blocked);
+  const setup = $('#setup');
+  setup.classList.toggle('hidden', has || chat || blocked);
+  if (focusReusedGoal && !setup.classList.contains('hidden')) {
+    focusReusedGoal = false;
+    setup.goal.focus();
+  }
   $('#chatSetup').classList.toggle('hidden', has || !chat || blocked);
   // One shared team picker: in the Chat setup on the Chat tab, above Lead in Build.
   const picker = $('#teamPicker');
