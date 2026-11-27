@@ -200,7 +200,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .avatar.small { width: 30px; height: 30px; font-size: var(--fs-sm); }
 .avatar { position: relative; }
 .avatar svg {
-  width: 60%; height: 60%; fill: none; stroke: currentColor;
+  width: 60%; height: 60%; fill: none; stroke: var(--accent-ink);
   stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 /* roster number for a second/third member of the same provider */
@@ -210,6 +210,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   background: var(--text); color: var(--bg); box-shadow: 0 0 0 2px var(--panel);
   font-size: 10px; font-weight: 700; line-height: 1;
 }
+.avatar.small .avatar-num { min-width: 13px; height: 13px; font-size: 9px; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;

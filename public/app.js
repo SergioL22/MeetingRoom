@@ -498,8 +498,8 @@ function renderEntry(e, live) {
     case 'message': {
       closeActivity();
       const { body, handoff } = splitHandoff(e.text);
-      const provider = activeTeam().find((member) => member.id === e.who)?.provider;
-      const entry = el(`<div class="entry ${provider || ''}"><div class="avatar small ${provider || ''}">${LETTER[provider] || '?'}</div><div class="body">
+      const member = activeTeam().find(({ id }) => id === e.who) || { id: e.who };
+      const entry = el(`<div class="entry ${member.provider || ''}">${avatarHtml(member, 'small')}<div class="body">
         <div class="who">${esc(nameOf(e.who))}<time>${timeOf(e.time)}</time><button type="button" class="copy-turn" aria-label="Copy ${esc(nameOf(e.who))}'s message">Copy</button></div>
         <div class="bubble">${markdown(body)}${handoff ? `<div class="handoff"><b>${handoff.kind === 'DONE' ? '✓ Done' : `→ Next for ${esc(nameOf(nextMember(e.who)))}`}:</b> ${inline(handoff.text)}</div>` : ''}</div>
         </div></div>`);
