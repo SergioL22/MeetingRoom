@@ -622,7 +622,7 @@ let shownTaskKey;
 function renderTaskStrip(has) {
   const strip = $('#taskStrip');
   let latest = null;
-  if (has) {
+  if (has && roomMode !== 'chat') { // Chat replies have no NEXT/DONE protocol
     for (let i = state.timeline.length - 1; i >= 0; i--) {
       const item = state.timeline[i];
       if (item.kind !== 'message') continue;
@@ -643,6 +643,72 @@ function renderTaskStrip(has) {
   strip.querySelector('.task-strip-label').textContent = done ? '✓ Done' : `→ Next for ${nameOf(nextMember(latest.who))}`;
   strip.querySelector('.task-strip-text').innerHTML = inline(latest.text);
   strip.title = 'Show or hide the full task';
+}
+
+// End-of-meeting recap: when a Build meeting has stopped and its newest AI message says
+// DONE, append a summary card (time, turns and steps per AI, files changed, the DONE line).
+function formatDuration(ms) {
+  const min = Math.round(ms / 60000);
+  if (min < 1) return 'under a minute';
+  if (min < 60) return `${min} min`;
+  return `${Math.floor(min / 60)} h ${min % 60} min`;
+}
+function renderRecap(has) {
+  const t = $('#timeline');
+  const old = $('#recapCard');
+  const items = state.timeline;
+  let done = null;
+  if (has && roomMode !== 'chat' && state.status !== 'running') {
+    for (let i = items.length - 1; i >= 0; i--) {
+      if (items[i].kind !== 'message') continue;
+      const { handoff } = splitHandoff(items[i].text);
+      if (handoff?.kind === 'DONE') done = { ...handoff, entry: items[i] };
+      break;
+    }
+  }
+  const key = done ? `${items.length}:${done.entry.time}` : '';
+  if (old?.dataset.key === key && old === t.lastElementChild) return;
+  old?.remove();
+  if (!done) return;
+
+  const perAI = new Map();
+  const files = new Set();
+  for (const item of items) {
+    if (!item.who || item.who === 'user') continue;
+    const row = perAI.get(item.who) || { turns: 0, steps: 0 };
+    if (item.kind === 'turn') row.turns += 1;
+    else if (item.kind === 'activity') row.steps += 1;
+    else if (item.kind === 'diff' && !item.empty) item.files.forEach((f) => files.add(f));
+    perAI.set(item.who, row);
+  }
+  const totalTurns = [...perAI.values()].reduce((n, r) => n + r.turns, 0);
+  const started = Date.parse(items[0]?.time);
+  const duration = Number.isFinite(started) ? formatDuration(Date.parse(done.entry.time) - started) : '';
+  const team = activeTeam();
+  const rows = [...perAI].filter(([, r]) => r.turns).map(([who, r]) => {
+    const member = team.find(({ id }) => id === who) || { id: who };
+    const share = totalTurns ? Math.round((r.turns / totalTurns) * 100) : 0;
+    return `<li class="${esc(member.provider || '')}-glow">${avatarHtml(member, 'small')}
+      <span class="recap-name">${esc(nameOf(who))}</span>
+      <span class="recap-bar" aria-hidden="true"><span style="width:${share}%"></span></span>
+      <span class="recap-num">${r.turns} turn${r.turns === 1 ? '' : 's'} · ${r.steps} step${r.steps === 1 ? '' : 's'}</span></li>`;
+  }).join('');
+  const stats = [
+    duration && `<div><b>${esc(duration)}</b><span>duration</span></div>`,
+    `<div><b>${totalTurns}</b><span>turn${totalTurns === 1 ? '' : 's'}</span></div>`,
+    `<div><b>${files.size}</b><span>file${files.size === 1 ? '' : 's'} changed</span></div>`,
+  ].filter(Boolean).join('');
+  const card = el(`<section class="recap-card" id="recapCard" aria-label="Meeting recap">
+    <h2>Meeting recap</h2>
+    <div class="recap-stats">${stats}</div>
+    ${rows ? `<ul class="recap-team">${rows}</ul>` : ''}
+    <p class="recap-done"><b>✓ Done:</b> ${inline(done.text)}</p>
+    ${files.size ? `<details class="recap-files"><summary>Files changed</summary><div>${[...files].map(esc).join(' · ')}</div></details>` : ''}
+  </section>`);
+  card.dataset.key = key;
+  const stick = nearBottom();
+  t.append(card);
+  if (stick) scrollDown(true);
 }
 
 function renderChrome() {
@@ -687,6 +753,7 @@ function renderChrome() {
   $('#newBtn').classList.toggle('hidden', !has || status === 'running');
   $('#newBtn').textContent = chat ? 'New chat' : 'New meeting';
   renderTaskStrip(has);
+  renderRecap(has);
   const projectTrigger = $('#projectTrigger');
   const projectPath = has && !chat ? config.project || '' : '';
   const projectGoal = projectPath ? config.goal || 'Open conversation' : '';

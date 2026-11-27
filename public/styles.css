@@ -576,6 +576,44 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   color: var(--danger); font-size: var(--fs-md); overflow-wrap: anywhere;
 }
 
+/* ---- end-of-meeting recap ---- */
+.recap-card {
+  align-self: center; width: 100%; max-width: 640px; margin-top: 8px; padding: 18px 20px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--accent-soft), transparent 70%), var(--panel);
+}
+.recap-card h2 {
+  margin: 0 0 14px; font-size: var(--fs-xs); font-weight: 650; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.recap-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.recap-stats div {
+  display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius);
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+.recap-stats b { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.recap-stats span { color: var(--muted); font-size: var(--fs-xs); }
+.recap-team { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.recap-team li {
+  display: grid; grid-template-columns: auto minmax(0, 8rem) minmax(40px, 1fr) auto; gap: 10px; align-items: center;
+  font-size: var(--fs-sm);
+}
+.recap-team .avatar.small { width: 26px; height: 26px; border-radius: var(--radius-sm); color: var(--bg); }
+.recap-team li.claude-glow { --speaker-color: var(--claude); }
+.recap-team li.codex-glow { --speaker-color: var(--codex); }
+.recap-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recap-bar { height: 6px; border-radius: 999px; background: var(--panel-3); overflow: hidden; }
+.recap-bar span { display: block; height: 100%; border-radius: inherit; background: var(--speaker-color, var(--accent)); }
+.recap-num { color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.recap-done {
+  margin: 0; padding: 9px 12px; border-radius: var(--radius-sm); font-size: var(--fs-md);
+  background: var(--add); border: 1px solid color-mix(in srgb, var(--add-text) 25%, transparent);
+}
+.recap-done b { color: var(--add-text); }
+.recap-files { margin-top: 10px; font-size: var(--fs-sm); color: var(--muted); }
+.recap-files summary { cursor: pointer; width: fit-content; }
+.recap-files div { margin-top: 6px; overflow-wrap: anywhere; }
+
 @media (max-width: 860px) {
   .stage { --stage-gutter: 16px; }
   .timeline { padding-block: 18px 24px; }
