@@ -166,7 +166,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .side {
   width: 320px; flex: none; overflow-y: auto;
   border-right: 1px solid var(--line); background: var(--bg); padding: 20px;
-  display: flex; flex-direction: column; gap: 24px; /* spacing sticks to a 4px grid */
+  display: flex; flex-direction: column; gap: 12px;
 }
 .side > * { flex-shrink: 0; }
 .stage { --stage-gutter: 32px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -230,10 +230,19 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 }
 
 /* ---- setup ---- */
-.setup, .live-settings, .meetings {
+.setup, .live-settings, .meetings, .side-settings {
   padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg);
   background: var(--panel);
 }
+.side-settings { padding: 0; }
+.side-settings > summary {
+  padding: 12px 16px; border-radius: inherit; cursor: pointer;
+  color: var(--text); font-size: var(--fs-md); font-weight: 600;
+}
+.side-settings > summary:hover { background: var(--panel-2); }
+.side-settings > summary:focus-visible { outline: none; box-shadow: var(--focus); }
+.side-settings > .live-settings { border: 0; border-radius: 0; background: transparent; }
+.side-settings > .live-settings + .live-settings { border-top: 1px solid var(--line); }
 /* one quiet heading style for every sidebar section */
 .setup h2, .live-settings h2, .meetings h2 {
   font-size: var(--fs-xs); font-weight: 650; margin: 0 0 12px; color: var(--muted);
