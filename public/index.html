@@ -73,6 +73,55 @@
         <div class="bar"><div class="fill" id="turnFill"></div></div>
       </section>
 
+      <section class="live-settings hidden" id="liveSettings">
+        <h2>Meeting settings</h2>
+        <label class="inline">Turns per round
+          <input id="liveRound" type="number" min="1" max="50" />
+        </label>
+        <label class="check"><input type="checkbox" id="liveAuto" /> Add more turns automatically</label>
+        <label class="check"><input type="checkbox" id="liveWait" /> Wait for me (stop for my reply in chats)</label>
+        <p class="hint left" id="liveHint"></p>
+      </section>
+
+      <!-- Chat setup: renderChrome() moves the shared .team-picker in here on the Chat tab. -->
+      <section id="chatSetup" class="setup hidden" aria-labelledby="chatSetupHeading">
+        <h2 id="chatSetupHeading">Start a chat</h2>
+        <p class="error" id="chatSetupError"></p>
+      </section>
+
+      <form id="setup" class="setup">
+        <h2>Start a meeting</h2>
+        <label>Project folder
+          <input name="project" required spellcheck="false" placeholder="C:\path\to\your\project" />
+        </label>
+        <label>Goal <span class="optional">(optional)</span>
+          <textarea name="goal" rows="4" placeholder="A task for them to work on, e.g. Block remote images in emails by default, with a 'Load images' button per message. Leave empty to just chat."></textarea>
+        </label>
+        <fieldset class="team-picker" id="teamPicker">
+          <legend>Team <span class="optional">(2 to 4 AIs, in turn order)</span></legend>
+          <ol id="teamList"></ol>
+          <button type="button" class="team-add" id="teamAddBtn">+ Add AI</button>
+        </fieldset>
+        <div class="row">
+          <label>Lead
+            <select name="lead">
+              <option value="claude">Claude</option>
+              <option value="codex">Codex</option>
+            </select>
+          </label>
+          <label>Turns per round
+            <input name="maxTurns" type="number" min="1" max="50" value="10" />
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="autoExtend" checked /> Add more turns automatically</label>
+        <label class="check"><input type="checkbox" name="waitForUser" /> Wait for me (stop for my reply in chats)</label>
+        <label class="check"><input type="checkbox" name="checkpoint" checked /> Save a Git checkpoint after every turn</label>
+        <p class="error" id="setupError"></p>
+        <button class="primary big" type="submit">Start with this goal</button>
+        <p class="hint">Or just type a message in the box at the bottom. That starts the meeting too.</p>
+        <div class="tools" id="tools">Checking tools…</div>
+      </form>
+
       <!-- Pinned decisions for the open meeting; filled by renderPins() in app.js. -->
       <section class="meetings pins hidden" id="pinsSection" aria-labelledby="pinsHeading">
         <h2 id="pinsHeading">Pinned</h2>
@@ -83,16 +132,6 @@
         <h2 id="meetingsHeading">Meetings</h2>
         <p class="meeting-status" id="meetingStatus" role="status">Loading saved meetings…</p>
         <ul id="meetingList"></ul>
-      </section>
-
-      <section class="live-settings hidden" id="liveSettings">
-        <h2>Meeting settings</h2>
-        <label class="inline">Turns per round
-          <input id="liveRound" type="number" min="1" max="50" />
-        </label>
-        <label class="check"><input type="checkbox" id="liveAuto" /> Add more turns automatically</label>
-        <label class="check"><input type="checkbox" id="liveWait" /> Wait for me (stop for my reply in chats)</label>
-        <p class="hint left" id="liveHint"></p>
       </section>
 
       <details class="side-settings">
@@ -139,44 +178,6 @@
         </form>
       </details>
 
-      <!-- Chat setup: renderChrome() moves the shared .team-picker in here on the Chat tab. -->
-      <section id="chatSetup" class="setup hidden" aria-labelledby="chatSetupHeading">
-        <h2 id="chatSetupHeading">Start a chat</h2>
-        <p class="error" id="chatSetupError"></p>
-      </section>
-
-      <form id="setup" class="setup">
-        <h2>Start a meeting</h2>
-        <label>Project folder
-          <input name="project" required spellcheck="false" value="C:\Users\sergi\OneDrive\Desktop\Python\Projects\OneBox" />
-        </label>
-        <label>Goal <span class="optional">(optional)</span>
-          <textarea name="goal" rows="4" placeholder="A task for them to work on, e.g. Block remote images in emails by default, with a 'Load images' button per message. Leave empty to just chat."></textarea>
-        </label>
-        <fieldset class="team-picker" id="teamPicker">
-          <legend>Team <span class="optional">(2 to 4 AIs, in turn order)</span></legend>
-          <ol id="teamList"></ol>
-          <button type="button" class="team-add" id="teamAddBtn">+ Add AI</button>
-        </fieldset>
-        <div class="row">
-          <label>Lead
-            <select name="lead">
-              <option value="claude">Claude</option>
-              <option value="codex">Codex</option>
-            </select>
-          </label>
-          <label>Turns per round
-            <input name="maxTurns" type="number" min="1" max="50" value="10" />
-          </label>
-        </div>
-        <label class="check"><input type="checkbox" name="autoExtend" checked /> Add more turns automatically</label>
-        <label class="check"><input type="checkbox" name="waitForUser" /> Wait for me (stop for my reply in chats)</label>
-        <label class="check"><input type="checkbox" name="checkpoint" checked /> Save a Git checkpoint after every turn</label>
-        <p class="error" id="setupError"></p>
-        <button class="primary big" type="submit">Start with this goal</button>
-        <p class="hint">Or just type a message in the box at the bottom. That starts the meeting too.</p>
-        <div class="tools" id="tools">Checking tools…</div>
-      </form>
     </aside>
 
     <main class="stage">

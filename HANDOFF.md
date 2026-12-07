@@ -34,6 +34,7 @@ Also keep:
 | `public/app.js` | Live updates, rendering each message, buttons and settings |
 | `desktop.js`, `menu.js` | The app window and its menu bar (Electron) |
 | `server.js`, `lib/*.js` | Local server, turn-taking, running the AIs, Git checkpoints. **Not part of UI work** |
+| `test/*.test.js` | Offline tests. Run `npm test` after backend changes |
 | `HANDOFF-LOG.md` | Archived log, 2026-11-20 to 2026-11-26. Grep it; don't read it whole |
 
 ## Key facts (summary of the archived log)
@@ -47,3 +48,7 @@ Also keep:
 - Moved the old log (~37KB) to `HANDOFF-LOG.md` and added rule 6 and "Key facts", so a fresh turn reads ~4KB here instead of ~40KB.
 - **Usage (Claude, turn 135):** `buildPrompt` fresh Build turns keep every user message but only the last `OLDER_AI_MSGS` (4) AI messages before the newest 4 entries, with an "(N earlier AI messages omitted)" line. Chat and resumed prompts are unchanged. Needs a restart.
 - **Usage (Codex, turn 138):** Fresh and resumed Build prompts now ask agents to batch reads, reuse results, handle permission blocks efficiently, and hand over after verification. Needs a restart.
+
+### Claude, 2026-12-06 (backend cleanup and UI tidy, outside the room)
+- Meetings are saved in batches (`save()` schedules, `flush()` writes; status changes and shutdown write at once), atomically and as compact JSON. `listSessions` caches summaries. Server routes are a table; strict CSP on the page; shared `lib/health.js`; `npm test` added (13 tests).
+- UI: setup form and meeting settings moved up the sidebar, compact usage rows with a stop-point tick, no repeated DONE strip under the recap, empty default project path.

@@ -1,2 +1,6 @@
 node_modules/
 sessions/
+.meeting-room/
+.claude/launch.json
+.claude/settings.local.json
+*.tmp

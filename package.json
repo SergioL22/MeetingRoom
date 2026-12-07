@@ -1,12 +1,13 @@
 {
   "name": "meeting-room",
   "productName": "Meeting Room",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A visual room where Claude (Claude Code CLI) and ChatGPT (Codex CLI) collaborate on a project folder while you watch.",
   "main": "desktop.js",
   "scripts": {
     "app": "electron .",
     "start": "node server.js",
+    "test": "node --test \"test/*.test.js\"",
     "check": "node check.js",
     "icon": "electron scripts/make-icon.js",
     "shortcuts": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-shortcuts.ps1"

@@ -54,6 +54,8 @@ With auto-add on and Wait for me off, a chat runs until you stop it, and every t
 
 `npm run check` sends each AI a tiny test turn, which is useful if something seems broken.
 
+`npm test` runs the offline test suite (server security checks, saving, prompts, Git checkpoints, CLI output parsing). It needs no sign-in and never calls an AI.
+
 If the project has a `HANDOFF.md`, both AIs read it first and follow its rules.
 
 ## What each AI is allowed to do
@@ -69,7 +71,8 @@ Both are told never to open secrets (`.env`, `oauth.config.json`, keys). The roo
 
 ## Safety
 
-- The server listens on `127.0.0.1` only. Every request needs a random per-run token, and the server checks the Host header, so websites can't start meetings or read the conversation.
+- The server listens on `127.0.0.1` only. Every request needs a random per-run token (compared in constant time), and the server checks the Host header, so websites can't start meetings or read the conversation.
+- The page is served with a strict Content-Security-Policy: scripts only from the app itself, no outside connections.
 - Prompts go to the CLIs on stdin, never on the command line. Only fixed options and validated values (model names, Claude session ids) go on the command line.
 
 ## Saving plan usage
@@ -79,14 +82,24 @@ Both are told never to open secrets (`.env`, `oauth.config.json`, keys). The roo
 - Older AI messages in a full prompt are shortened; your messages and the latest few are kept in full.
 - Transcripts are saved in `sessions/` (gitignored).
 
+## Speed
+
+- A busy turn produces dozens of events a minute. The room streams each one to the window right away, but writes the meeting file at most a few times a second, atomically (temp file, then rename). Before, every event rewrote the whole file, which for a long meeting (2.6 MB, 4,000+ events) blocked the server for about 11 ms each time.
+- The saved-meetings list caches each meeting's summary until its file changes, so opening the list takes under 1 ms instead of re-reading every saved meeting (about 40 ms).
+- Git checkpoints read the diff summary and the full diff at the same time.
+
 ## Files
 
 ```
 desktop.js       the desktop app: starts the server on a free port, shows it in a window
+menu.js          the window's menu bar
 server.js        local web server, live event stream, API (also runs standalone)
-lib/room.js      turn-taking, prompts, pause/stop/continue
+lib/room.js      turn-taking, prompts, pause/stop/continue, saving meetings
 lib/agents.js    runs each CLI and turns its JSON output into live events
 lib/git.js       per-turn checkpoints and diffs
+lib/attachments.js  pasted images (PNG/JPEG, checked and size-limited)
+lib/health.js    the health check behind `npm run check` and the Meeting menu
 public/          the room UI (HTML/CSS/JS, no framework)
+test/            offline tests (`npm test`)
 scripts/         make-icon.js (draws assets/icon.ico), make-shortcuts.ps1
 ```

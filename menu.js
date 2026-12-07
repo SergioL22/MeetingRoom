@@ -4,6 +4,7 @@
 const { Menu, dialog, shell, app } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { healthCheck } = require('./lib/health');
 
 function buildMenu(win, room) {
   const page = (code) => win.webContents.executeJavaScript(code).catch(() => {});
@@ -100,22 +101,14 @@ function buildMenu(win, room) {
 
 // Runs the same health check as `npm run check` and shows the result.
 async function checkAgents(win) {
-  const { AGENTS, runTurn } = require('./lib/agents');
-  const os = require('os');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'meetingroom-check-'));
-  const lines = [];
   win.setTitle('Meeting Room · checking Claude and Codex… (about a minute)');
-  for (const id of Object.keys(AGENTS)) {
-    try {
-      const reply = await runTurn(id, 'Health check. Do not use any tools. Reply with exactly: pong', dir, () => {}).promise;
-      lines.push(`${AGENTS[id].name}: ${/pong/i.test(reply) ? '✓ working' : 'answered, but unexpectedly'}`);
-    } catch (err) {
-      lines.push(`${AGENTS[id].name}: ✗ ${err.message}`);
-    }
+  try {
+    const results = await healthCheck();
+    const detail = results.map((r) => `${r.name}: ${r.ok ? '✓ working' : `✗ ${r.text}`}`).join('\n');
+    dialog.showMessageBox(win, { type: 'info', title: 'Health check', message: 'Claude and Codex', detail });
+  } finally {
+    win.setTitle('Meeting Room');
   }
-  fs.rmSync(dir, { recursive: true, force: true });
-  win.setTitle('Meeting Room');
-  dialog.showMessageBox(win, { type: 'info', title: 'Health check', message: 'Claude and Codex', detail: lines.join('\n') });
 }
 
 module.exports = { buildMenu };

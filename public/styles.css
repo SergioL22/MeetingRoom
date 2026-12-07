@@ -243,8 +243,8 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 /* ---- layout ---- */
 .layout { flex: 1; display: flex; min-height: 0; }
 .side {
-  width: 320px; flex: none; overflow-y: auto;
-  border-right: 1px solid var(--line); background: var(--bg); padding: 20px;
+  width: 340px; flex: none; overflow-y: auto;
+  border-right: 1px solid var(--line); background: var(--bg); padding: 18px;
   display: flex; flex-direction: column; gap: 12px;
 }
 .side > * { flex-shrink: 0; }
@@ -367,11 +367,22 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
   .person.speaking .avatar::after { animation: none; }
 }
 .person-usage {
-  display: grid; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
+  display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
   color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; overflow-wrap: anywhere;
 }
-.usage-limit { display: grid; gap: 4px; }
-.usage-limit meter { display: block; width: 100%; height: 6px; -webkit-appearance: none; appearance: none; } /* Chromium ignores the bar pseudo-styles under the native look */
+.usage-limit {
+  position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 3px 8px;
+}
+.usage-name::first-letter { text-transform: uppercase; }
+.usage-pct { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.usage-detail { grid-column: 1 / -1; font-size: 10.5px; opacity: .85; }
+.usage-tokens { font-variant-numeric: tabular-nums; }
+/* the user's weekly stop point, as a tick on the meter */
+.usage-stop {
+  position: absolute; top: calc(1.4em + 1px); width: 2px; height: 10px; margin-left: -1px;
+  background: var(--text); border-radius: 1px; opacity: .7; pointer-events: none;
+}
+.usage-limit meter { grid-column: 1 / -1; display: block; width: 100%; height: 6px; -webkit-appearance: none; appearance: none; } /* Chromium ignores the bar pseudo-styles under the native look */
 .usage-limit meter::-webkit-meter-bar { background: var(--panel-3); border: 0; border-radius: 999px; }
 .usage-limit meter::-webkit-meter-optimum-value {
   background: var(--speaker-color, var(--accent)); border-radius: 999px;
@@ -449,7 +460,7 @@ button.danger-solid:hover { background: #a83824; border-color: #a83824; } /* whi
 .team-picker ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 /* provider stays just wide enough for "Claude ▾"; the model box takes the rest */
 .team-picker li {
-  display: grid; grid-template-columns: minmax(84px, 7rem) minmax(0, 1fr) 32px; gap: 6px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 32px; gap: 6px; align-items: center;
 }
 .team-picker .team-dot { display: none; }
 .setup .team-picker :is(select, input), .team-picker .team-remove { height: 32px; }

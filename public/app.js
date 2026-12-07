@@ -825,6 +825,8 @@ function renderTaskStrip(has) {
       break; // only the newest AI message counts; a reply without a handoff clears the strip
     }
   }
+  // A finished meeting's DONE line is already in the recap card: don't repeat it in the strip.
+  if (latest?.kind === 'DONE' && state.status === 'done') latest = null;
   const key = latest ? JSON.stringify([latest, nameOf(nextMember(latest.who))]) : '';
   if (key === shownTaskKey) return;
   shownTaskKey = key;
@@ -1019,39 +1021,52 @@ function renderChrome() {
 
 const limitNames = { five_hour: '5-hour', seven_day: 'Weekly', seven_day_sonnet: 'Weekly Sonnet', seven_day_opus: 'Weekly Opus', current: 'Plan limit' };
 
+const compactNumber = new Intl.NumberFormat([], { notation: 'compact', maximumFractionDigits: 1 });
+// Each plan window is one compact row: name and % on one line, a meter below; the
+// reset time and the user's stop point are in the row's tooltip (and its label).
 function renderUsage(who) {
   const usage = state.usage?.[who];
   const limits = Object.values(usage?.limits ?? {}).map(({ window, status, usedPercent, resetsAt }) => {
     const name = Object.hasOwn(limitNames, window) ? limitNames[window] : window.replaceAll('_', ' ');
-    const used = Number.isFinite(usedPercent) ? `${Math.floor(usedPercent)}% used` : status?.replaceAll('_', ' ') || 'Limit unavailable';
+    const used = Number.isFinite(usedPercent) ? `${Math.floor(usedPercent)}%` : status?.replaceAll('_', ' ') || 'unavailable';
     const reset = new Date(resetsAt * 1000);
     const resetLabel = resetsAt && Number.isFinite(reset.getTime())
-      ? `, resets ${reset.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
+      ? `resets ${reset.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
       : '';
     // Show the user's own stop point on Claude's weekly meter.
     const stopAt = who === 'claude' && window === 'seven_day' ? state.prefs?.weeklyStopPercent : null;
-    const stopLabel = stopAt != null ? ` · pauses at ${stopAt}%` : '';
-    return { name, label: `${name} ${used}${resetLabel}${stopLabel}`, usedPercent };
+    const detail = [resetLabel, stopAt != null ? `pauses at ${stopAt}%` : ''].filter(Boolean).join(' · ');
+    return { name, used, detail, usedPercent, stopAt };
   });
   for (const line of document.querySelectorAll(`.person[data-provider="${who}"] .person-usage`)) {
     line.replaceChildren();
-    for (const { name, label, usedPercent } of limits) {
-      const row = el('<div class="usage-limit"><span></span></div>');
-      row.firstElementChild.textContent = label;
+    for (const { name, used, detail, usedPercent, stopAt } of limits) {
+      const row = el('<div class="usage-limit"><span class="usage-name"></span><span class="usage-pct"></span></div>');
+      row.querySelector('.usage-name').textContent = name;
+      row.querySelector('.usage-pct').textContent = used;
+      row.title = `${name}: ${used} used${detail ? ` · ${detail}` : ''}`;
       if (Number.isFinite(usedPercent)) {
         const meter = document.createElement('meter');
         meter.max = 100;
         meter.value = Math.max(0, Math.min(100, usedPercent));
-        meter.setAttribute('aria-label', `${name} usage`);
+        meter.setAttribute('aria-label', row.title);
         row.append(meter);
+        if (stopAt != null) {
+          const mark = el('<i class="usage-stop" aria-hidden="true"></i>');
+          mark.style.left = `${Math.max(0, Math.min(100, stopAt))}%`;
+          row.append(mark);
+        }
       }
+      if (detail) row.append(Object.assign(document.createElement('span'), { className: 'usage-detail', textContent: detail }));
       line.append(row);
     }
-    if (!limits.length) line.append(el('<div>Limit unavailable</div>'));
+    if (!limits.length) line.append(el('<div>Plan limit not reported</div>'));
     if (usage?.tokens) {
       const { input, output } = usage.tokens;
       const lastTurn = document.createElement('div');
-      lastTurn.textContent = `Last turn (${input.toLocaleString()} input / ${output.toLocaleString()} output tokens)`;
+      lastTurn.className = 'usage-tokens';
+      lastTurn.textContent = `Last turn · ${compactNumber.format(input)} in · ${compactNumber.format(output)} out`;
+      lastTurn.title = `Last turn: ${input.toLocaleString()} input / ${output.toLocaleString()} output tokens`;
       line.append(lastTurn);
     }
   }
